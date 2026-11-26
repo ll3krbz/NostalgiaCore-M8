@@ -30,17 +30,22 @@ define("SPONGE", 19);
 define("GLASS", 20);
 define("LAPIS_ORE", 21);
 define("LAPIS_BLOCK", 22);
-
+define("BED_WHITE", 23);
 define("SANDSTONE", 24);
-
+define("BED_ORANGE", 25);
 define("BED_BLOCK", 26);
+define("BED_RED", 26);
 define("POWERED_RAIL", 27);
-
+define("BED_MAGENTA", 28);
+define("BED_LIGHT_BLUE", 29);
 define("COBWEB", 30);
 define("TALL_GRASS", 31);
 define("BUSH", 32);
 define("DEAD_BUSH", 32);
+define("BED_YELLOW", 33);
+define("BED_LIME", 34);
 define("WOOL", 35);
+define("BED_PINK", 36);
 define("DANDELION", 37);
 define("ROSE", 38);
 define("CYAN_FLOWER", 38);
@@ -61,13 +66,13 @@ define("MOSSY_STONE", 48);
 define("OBSIDIAN", 49);
 define("TORCH", 50);
 define("FIRE", 51);
-
+define("BED_GRAY", 52);
 define("WOOD_STAIRS", 53);
 define("WOODEN_STAIRS", 53);
 define("OAK_WOOD_STAIRS", 53);
 define("OAK_WOODEN_STAIRS", 53);
 define("CHEST", 54);
-
+define("BED_SILVER", 55);
 define("DIAMOND_ORE", 56);
 define("DIAMOND_BLOCK", 57);
 define("CRAFTING_TABLE", 58);
@@ -86,13 +91,16 @@ define("RAIL", 66);
 define("COBBLE_STAIRS", 67);
 define("COBBLESTONE_STAIRS", 67);
 define("WALL_SIGN", 68);
-
+define("LEVER", 69);
+define("STONE_PRESSURE_PLATE", 70);
 define("IRON_DOOR_BLOCK", 71);
-
+define("WOODEN_PRESSURE_PLATE", 72);
 define("REDSTONE_ORE", 73);
 define("GLOWING_REDSTONE_ORE", 74);
 define("LIT_REDSTONE_ORE", 74);
-
+define("BED_CYAN", 75);
+define("BED_PURPLE", 76);
+define("STONE_BUTTON", 77);
 define("SNOW", 78);
 define("SNOW_LAYER", 78);
 define("ICE", 79);
@@ -101,25 +109,26 @@ define("CACTUS", 81);
 define("CLAY_BLOCK", 82);
 define("REEDS", 83);
 define("SUGARCANE_BLOCK", 83);
-
+define("JUKEBOX", 84);
 define("FENCE", 85);
 define("PUMPKIN", 86);
 define("NETHERRACK", 87);
-define("SOUL_SAND", 88); //doesnt exist
+define("SOUL_SAND", 88);
 define("GLOWSTONE", 89);
 define("GLOWSTONE_BLOCK", 89);
-
-
+define("BED_BLUE", 90);
 define("LIT_PUMPKIN", 91);
 define("JACK_O_LANTERN", 91);
 define("CAKE_BLOCK", 92);
-
+define("BED_BROWN", 93);
+define("BED_GREEN", 94);
 define("INVISIBLE_BEDROCK", 95);
 define("TRAPDOOR", 96);
-
+define("BED_BLACK", 97);
 define("STONE_BRICKS", 98);
 define("STONE_BRICK", 98);
-
+define("BROWN_MUSHROOM_BLOCK", 99);
+define("RED_MUSHROOM_BLOCK", 100);
 define("IRON_BAR", 101);
 define("IRON_BARS", 101);
 define("GLASS_PANE", 102);
@@ -127,32 +136,62 @@ define("GLASS_PANEL", 102);
 define("MELON_BLOCK", 103);
 define("PUMPKIN_STEM", 104);
 define("MELON_STEM", 105);
-
+define("VINE", 106);
 define("FENCE_GATE", 107);
 define("BRICK_STAIRS", 108);
 define("STONE_BRICK_STAIRS", 109);
-
+define("MYCELIUM", 110);
+define("WATER_LILY", 111);
+define("LILY_PAD", 111);
 define("NETHER_BRICKS", 112);
 define("NETHER_BRICK_BLOCK", 112);
-
 define("NETHER_BRICKS_STAIRS", 114);
-//TODO missing tile: 126 dt 0.500000 h 2.500000 b CakeTile n activatorRail, mat cake
+define("HEAD_STEVE", 115);
+define("HEAD_CREEPER", 116);
+define("HEAD_ZOMBIE", 117);
+define("HEAD_SKELETON", 118);
+define("HEAD_SPIDER", 119);
+define("HEAD_PIGZOMBIE", 120);
+define("HEAD_SLIME", 121);
+define("HEAD_COW", 122);
+define("REDSTONE_LAMP", 123);
+define("REDSTONE_LAMP_OFF", 123);
+define("LIT_REDSTONE_LAMP", 124);
+define("REDSTONE_LAMP_ON", 124);
+define("HEAD_PIG", 125);
+define("ACTIVATOR_RAIL", 126);
+define("HEAD_SHEEP", 127);
 define("SANDSTONE_STAIRS", 128);
-
+define("HEAD_CHICKEN", 129);
+define("HEAD_VILLAGER", 130);
+define("HEAD_OCELOT", 131);
+define("HEAD_POLARBEAR", 132);
 define("SPRUCE_WOOD_STAIRS", 134);
 define("SPRUCE_WOODEN_STAIRS", 134);
 define("BIRCH_WOOD_STAIRS", 135);
 define("BIRCH_WOODEN_STAIRS", 135);
 define("JUNGLE_WOOD_STAIRS", 136);
 define("JUNGLE_WOODEN_STAIRS", 136);
-
+define("HEAD_TURTLE", 137);
+define("HEAD_GIANT", 138);
 define("COBBLE_WALL", 139);
 define("STONE_WALL", 139);
 define("COBBLESTONE_WALL", 139);
-
+define("FLOWER_POT_BLOCK", 140);
 define("CARROT_BLOCK", 141);
 define("POTATO_BLOCK", 142);
-
+define("WOOD_BUTTON", 143);
+define("SPRUCE_BUTTON", 144);
+define("BIRCH_BUTTON", 145);
+define("JUNGLE_BUTTON", 146);
+define("GOLD_PRESSURE_PLATE", 147);
+define("IRON_PRESSURE_PLATE", 148);
+define("COBBLE_BUTTON", 149);
+define("COBBLE_PRESSURE_PLATE", 150);
+define("DAYLIGHT_DETECTOR", 151);
+define("SPRUCE_PRESSURE_PLATE", 152);
+define("NETHER_QUARTZ_ORE", 153);
+define("JUNGLE_PRESSURE_PLATE", 154);
 define("QUARTZ_BLOCK", 155);
 define("QUARTZ_STAIRS", 156);
 define("DOUBLE_WOOD_SLAB", 157);
@@ -163,17 +202,89 @@ define("WOOD_SLAB", 158);
 define("WOODEN_SLAB", 158);
 define("WOOD_SLABS", 158);
 define("WOODEN_SLABS", 158);
-
+define("COPPER_BULB", 159);
+define("COPPER_BULB_LIT", 160);
+define("COPPER_GRATE", 161);
+define("GOLD_BUTTON", 163);
+define("IRON_BUTTON", 164);
+define("SLIME_BLOCK", 165);
+define("BIRCH_PRESSURE_PLATE", 166);
+define("DIRT_SLAB", 167);
+define("DOUBLE_DIRT_SLAB", 168);
+define("GRASS_SLAB", 169);
 define("HAY_BALE", 170);
 define("CARPET", 171);
-
+define("DOUBLE_GRASS_SLAB", 172);
 define("COAL_BLOCK", 173);
-
+define("OAK_WALL", 174);
+define("SPRUCE_WALL", 175);
+define("BIRCH_WALL", 176);
+define("JUNGLE_WALL", 177);
+define("DAYLIGHT_DETECTOR_INVERTED", 178);
+define("BRICK_WALL", 179);
+define("QUARTZ_WALL", 180);
+define("CHISELED_QUARTZ_WALL", 181);
+define("IRON_WALL", 182);
+define("SANDSTONE_WALL", 183);
+define("STONE_BRICK_WALL", 184);
+define("MOSSY_STONE_BRICK_WALL", 185);
+define("CRACKED_STONE_BRICK_WALL", 186);
+define("HEAD_WOLF", 188);
+define("HEAD_FOX", 189);
+define("DOUBLE_PLANT", 190);
+define("FLOWER_PAEONIA", 191);
+define("FLOWER_DAISY", 192);
+define("SPRUCE_DOOR_BLOCK", 193);
+define("BIRCH_DOOR_BLOCK", 194);
+define("STAINED_GLASS", 195);
+define("STAINED_GLASS_PANE", 196);
+define("SPRUCE_FENCE", 197);
+define("BIRCH_FENCE", 198);
+define("SPRUCE_TRAPDOOR", 199);
+define("BIRCH_TRAPDOOR", 200);
+define("SWEET_BERRY_BUSH", 201);
+define("JUNGLE_DOOR_BLOCK", 202);
+define("IRON_TRAPDOOR", 203);
+define("COPPER_ORE", 204);
+define("COPPER_BLOCK", 205);
+define("COPPER_FENCE", 206);
+define("COPPER_BARS", 206);
+define("JUNGLE_TRAPDOOR", 207);
+define("COPPER_STAIRS", 208);
+define("JUNGLE_FENCE", 209);
+define("COPPER_DOOR_BLOCK", 211);
+define("COPPER_TRAPDOOR", 212);
+define("ENDER_CHEST", 213);
+define("SOUL_SAND_SLAB", 214);
+define("DOUBLE_SOUL_SAND_SLAB", 215);
+define("GLOWSTONE_SLAB", 216);
+define("DOUBLE_GLOWSTONE_SLAB", 217);
+define("REDSTONE_LAMP_SLAB", 220);
+define("DOUBLE_REDSTONE_LAMP_SLAB", 221);
+define("REDSTONE_LAMP_SLAB_ON", 222);
+define("DOUBLE_REDSTONE_LAMP_SLAB_ON", 223);
+define("SAND_SLAB", 224);
+define("DOUBLE_SAND_SLAB", 225);
+define("GRAVEL_SLAB", 226);
+define("DOUBLE_GRAVEL_SLAB", 227);
+define("PURE_STONE_WALL", 229);
+define("COPPER_WALL", 230);
+define("COPPER_SLAB", 231);
+define("DOUBLE_COPPER_SLAB", 232);
+define("GLOWSTONE_ORE", 235);
+define("FLOWER_HOUSTONIA", 239);
+define("FLOWER_ORCHID", 240);
+define("FLOWER_ALLIUM", 241);
+define("FLOWER_ROSE", 242);
 define("BEETROOT_BLOCK", 244);
 define("STONECUTTER", 245);
 define("GLOWING_OBSIDIAN", 246);
 define("NETHER_REACTOR", 247);
 define("INFO_UPDATE", 248);
 define("INFO_UPDATE2", 249);
-
+define("GRASS_PATH", 250);
+define("MIXED_SLAB", 251);
+define("SEAGRASS", 252);
+define("ROCK_SLAB", 253);
+define("DOUBLE_ROCK_SLAB", 254);
 define("RESERVED6", 255);

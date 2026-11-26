@@ -1,6 +1,7 @@
 <?php
 class Spider extends Monster{
 	const TYPE = MOB_SPIDER;
+	public $angryTimer = 0;
 	
 	function __construct(Level $level, $eid, $class, $type = 0, $data = array()){
 		$this->setSize(1.4, 0.9);
@@ -12,6 +13,40 @@ class Spider extends Monster{
 		$this->ai->addTask(new TaskLookAround());
 		$this->ai->addTask(new TaskSwimming());
 		$this->ai->addTask(new TaskAttackPlayer(1.2, 16)); 
+	}
+
+	public function isHostileNow(){
+		$timeOfDay = $this->level->getTime() % 19200;
+		$isDay = $timeOfDay >= 0 && $timeOfDay < 12000;
+		return !$isDay || $this->angryTimer > 0;
+	}
+
+	public function handlePrePlayerSearcher(){
+		parent::handlePrePlayerSearcher();
+		if($this->angryTimer > 0) --$this->angryTimer;
+		if(!$this->isHostileNow()){
+			$this->closestPlayerToAttackEID = false;
+			$this->closestPlayerToAttackDist = INF;
+			if($this->target instanceof Player || ($this->target instanceof Entity && $this->target->isPlayer())){
+				$this->target = false;
+			}
+		}
+	}
+
+	public function handlePlayerSearcher(Player $player, $dist){
+		if(!$this->isHostileNow()) return;
+		parent::handlePlayerSearcher($player, $dist);
+	}
+
+	public function harm($dmg, $cause = "generic", $force = false, $allowHarm = true){
+		$ret = parent::harm($dmg, $cause, $force, $allowHarm);
+		if($ret !== false && $ret !== 0 && is_numeric($cause)){
+			$attacker = $this->level->entityList[$cause] ?? false;
+			if($attacker instanceof Entity && $attacker->isPlayer()){
+				$this->angryTimer = 400;
+			}
+		}
+		return $ret;
 	}
 	
 	public function getAttackDamage(){

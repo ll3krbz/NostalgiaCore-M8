@@ -38,6 +38,11 @@ class Tile extends Position{
 		switch($this->class){
 			case TILE_CHEST:
 			case TILE_SIGN:
+			case TILE_ENDER_CHEST:
+			case TILE_JUKEBOX:
+			case TILE_MIXED_SLAB:
+			case TILE_MOB_HEAD:
+			case TILE_FLOWER_POT:
 				$this->server->query("UPDATE tiles SET spawnable = 1 WHERE ID = " . $this->id . ";");
 				break;
 			case TILE_FURNACE:
@@ -304,6 +309,44 @@ class Tile extends Position{
 			$pk->slots = $slots;
 			$player->blockQueueDataPacket($pk);
 			return true;
+		}elseif($this->class === TILE_ENDER_CHEST){
+			$player->windowCnt++;
+			$player->windowCnt = $id = max(2, $player->windowCnt % 99);
+			$player->windows[$id] = $this;
+
+			$pk = new ContainerOpenPacket;
+			$pk->windowid = $id;
+			$pk->type = WINDOW_CHEST;
+			$pk->slots = CHEST_SLOTS;
+			$pk->x = $this->x;
+			$pk->y = $this->y;
+			$pk->z = $this->z;
+			$player->blockQueueDataPacket($pk);
+
+			$tev = new TileEventPacket;
+			$tev->x = $this->x;
+			$tev->y = $this->y;
+			$tev->z = $this->z;
+			$tev->case1 = 1;
+			$tev->case2 = 2;
+			foreach($this->level->players as $pl){
+				$pl->blockQueueDataPacket(clone $tev);
+			}
+
+			$slots = [];
+			for($s = 0; $s < CHEST_SLOTS; ++$s){
+				$slot = $player->getEnderChestSlot($s);
+				if($slot->getID() > AIR and $slot->count > 0){
+					$slots[] = $slot;
+				}else{
+					$slots[] = BlockAPI::getItem(AIR, 0, 0);
+				}
+			}
+			$pk = new ContainerSetContentPacket;
+			$pk->windowid = $id;
+			$pk->slots = $slots;
+			$player->blockQueueDataPacket($pk);
+			return true;
 		}elseif($this->class === TILE_FURNACE){
 			$player->windowCnt++;
 			$player->windowCnt = $id = max(2, $player->windowCnt % 99);
@@ -347,6 +390,10 @@ class Tile extends Position{
 				$nbt = new NBT();
 				$nbt->write(chr(NBT::TAG_COMPOUND) . "\x00\x00");
 
+				$nbt->write(chr(NBT::TAG_STRING));
+				$nbt->writeTAG_String("id");
+				$nbt->writeTAG_String("Chest");
+
 				$nbt->write(chr(NBT::TAG_INT));
 				$nbt->writeTAG_String("x");
 				$nbt->writeTAG_Int((int) $this->x);
@@ -368,6 +415,35 @@ class Tile extends Position{
 					$nbt->writeTAG_String("pairz");
 					$nbt->writeTAG_Int((int) $this->data["pairz"]);
 				}
+
+				$nbt->write(chr(NBT::TAG_END));
+
+				$pk = new EntityDataPacket;
+				$pk->x = $this->x;
+				$pk->y = $this->y;
+				$pk->z = $this->z;
+				$pk->namedtag = $nbt->binary;
+				$player->blockQueueDataPacket($pk);
+				break;
+			case TILE_ENDER_CHEST:
+				$nbt = new NBT();
+				$nbt->write(chr(NBT::TAG_COMPOUND) . "\x00\x00");
+
+				$nbt->write(chr(NBT::TAG_STRING));
+				$nbt->writeTAG_String("id");
+				$nbt->writeTAG_String("EnderChest");
+
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("x");
+				$nbt->writeTAG_Int((int) $this->x);
+
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("y");
+				$nbt->writeTAG_Int((int) $this->y);
+
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("z");
+				$nbt->writeTAG_Int((int) $this->z);
 
 				$nbt->write(chr(NBT::TAG_END));
 
@@ -412,6 +488,87 @@ class Tile extends Position{
 
 				$nbt->write(chr(NBT::TAG_END));
 
+				$pk = new EntityDataPacket;
+				$pk->x = $this->x;
+				$pk->y = $this->y;
+				$pk->z = $this->z;
+				$pk->namedtag = $nbt->binary;
+				$player->blockQueueDataPacket($pk);
+				break;
+			case TILE_MOB_HEAD:
+				$nbt = new NBT();
+				$nbt->write(chr(NBT::TAG_COMPOUND) . "\x00\x00");
+
+				$nbt->write(chr(NBT::TAG_STRING));
+				$nbt->writeTAG_String("id");
+				$nbt->writeTAG_String("Skull");
+
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("x");
+				$nbt->writeTAG_Int((int) $this->x);
+
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("y");
+				$nbt->writeTAG_Int((int) $this->y);
+
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("z");
+				$nbt->writeTAG_Int((int) $this->z);
+
+				$nbt->write(chr(NBT::TAG_BYTE));
+				$nbt->writeTAG_String("Rot");
+				$nbt->writeTAG_Byte((int)($this->data["Rot"] ?? 0));
+
+				$nbt->write(chr(NBT::TAG_BYTE));
+				$nbt->writeTAG_String("SkullType");
+				$nbt->writeTAG_Byte((int)($this->data["SkullType"] ?? 0));
+
+				$nbt->write(chr(NBT::TAG_END));
+
+				$pk = new EntityDataPacket;
+				$pk->x = $this->x;
+				$pk->y = $this->y;
+				$pk->z = $this->z;
+				$pk->namedtag = $nbt->binary;
+				$player->blockQueueDataPacket($pk);
+				break;
+			case TILE_MIXED_SLAB:
+				$nbt = new NBT();
+				$nbt->write(chr(NBT::TAG_COMPOUND) . "\x00\x00");
+				$nbt->write(chr(NBT::TAG_STRING));
+				$nbt->writeTAG_String("id");
+				$nbt->writeTAG_String("MixedSlab");
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("x");
+				$nbt->writeTAG_Int((int) $this->x);
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("y");
+				$nbt->writeTAG_Int((int) $this->y);
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("z");
+				$nbt->writeTAG_Int((int) $this->z);
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("Mode");
+				$nbt->writeTAG_Int((int)($this->data["Mode"] ?? $this->data["mode"] ?? 0));
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("BottomTileId");
+				$nbt->writeTAG_Int((int)($this->data["BottomTileId"] ?? $this->data["bottomId"] ?? 0));
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("BottomAux");
+				$nbt->writeTAG_Int((int)($this->data["BottomAux"] ?? $this->data["bottomMeta"] ?? 0));
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("TopTileId");
+				$nbt->writeTAG_Int((int)($this->data["TopTileId"] ?? $this->data["topId"] ?? 0));
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("TopAux");
+				$nbt->writeTAG_Int((int)($this->data["TopAux"] ?? $this->data["topMeta"] ?? 0));
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("BottomColor");
+				$nbt->writeTAG_Int((int)($this->data["BottomColor"] ?? 0xFFFFFF));
+				$nbt->write(chr(NBT::TAG_INT));
+				$nbt->writeTAG_String("TopColor");
+				$nbt->writeTAG_Int((int)($this->data["TopColor"] ?? 0xFFFFFF));
+				$nbt->write(chr(NBT::TAG_END));
 				$pk = new EntityDataPacket;
 				$pk->x = $this->x;
 				$pk->y = $this->y;

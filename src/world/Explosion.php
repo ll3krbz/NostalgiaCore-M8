@@ -45,7 +45,7 @@ class Explosion{
 			$blockID = $BIDM[0];
 			$blockMeta = $BIDM[1];
 			if($blockID > 0){
-				$index = ($bx << 16) + ($bz << 8) + $by;
+				$index = $bx.":".$by.":".$bz;
 				$blastForce -= (StaticBlock::getHardness($blockID) / 5 + 0.3) * $this->stepLen;
 				if($blastForce > 0){
 					if(!isset($this->affectedBlocks[$index])){
@@ -179,11 +179,12 @@ class Explosion{
 		}
 		
 		foreach($this->affectedBlocks as $xyz => $idm){
+			$parts = explode(":", (string)$xyz);
+			$x = (int)$parts[0];
+			$y = (int)$parts[1];
+			$z = (int)$parts[2];
 			$id = $idm >> 8 & 0xff;
 			$meta = $idm & 0x0f;
-			$x = $xyz >> 16;
-			$z = $xyz >> 8 & 0xff;
-			$y = $xyz & 0xff;
 			
 			if($id === TNT){
 				$data = [

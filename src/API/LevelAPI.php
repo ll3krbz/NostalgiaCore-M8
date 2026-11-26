@@ -18,6 +18,7 @@ class LevelAPI{
 		$this->server->api->console->register("save-on", "", [$this, "commandHandler"]);
 		$this->server->api->console->register("save-off", "", [$this, "commandHandler"]);
 		$this->server->api->console->register("setwspawn", "Set the spawn position for your current world. ", [$this, "commandHandler"]);
+		$this->server->api->console->register("weather", "<clear|rain|thunder> [duration]", [$this, "commandHandler"]);
 		
 		$this->default = $this->server->api->getProperty("level-name");
 		if($this->loadLevel($this->default) === false){
@@ -41,8 +42,12 @@ class LevelAPI{
 			console("[ERROR] Could not load level \"" . $name . "\"");
 			return false;
 		}
+		if(!$level->infinite and in_array(strtoupper((string) $this->server->api->getProperty("level-type")), ["INFINITE", "NEWADDITIONS"], true)){
+			console("[INFO] Converting finite level \"" . $name . "\" to infinite (preserving terrain, seed " . $level->getData("seed") . ")");
+			$level->convertToInfinite();
+		}
 		
-		if(PocketMinecraftServer::$KEEP_CHUNKS_LOADED){
+		if(PocketMinecraftServer::$KEEP_CHUNKS_LOADED and !$level->infinite){
 			for($X = 0; $X < 16; ++$X){
 				for($Z = 0; $Z < 16; ++$Z){
 					$level->loadChunk($X, $Z);
@@ -58,6 +63,12 @@ class LevelAPI{
 		$tiles = new Config($path . "tiles.yml", CONFIG_YAML);
 		$blockUpdates = new Config($path . "bupdates.yml", CONFIG_YAML);
 		$this->levels[$name] = new Level($level, $entities, $tiles, $blockUpdates, $name);
+		if($level->infinite){
+			$gen = new InfiniteGenerator([]);
+			$gen->init($this->levels[$name], new Random($this->levels[$name]->getSeed()));
+			$level->generator = $gen;
+			$this->levels[$name]->generator = $gen;
+		}
 		foreach($entities->getAll() as $entity){
 			if(!isset($entity["id"])){
 				break;
@@ -84,14 +95,12 @@ class LevelAPI{
 				$e = $this->server->api->entity->add($this->levels[$name], ENTITY_FALLING, $entity["id"], $entity);
 				//$e->setPosition(new Vector3($entity["Pos"][0], $entity["Pos"][1], $entity["Pos"][2]), $entity["Rotation"][0], $entity["Rotation"][1]);
 				$e->setHealth($entity["Health"]);
-			}elseif(Utils::getEntityTypeByID($entity["id"]) === ENTITY_OBJECT){ //Object
+			}elseif(Utils::getEntityTypeByID($entity["id"]) === ENTITY_OBJECT){
 				$e = $this->server->api->entity->add($this->levels[$name], ENTITY_OBJECT, $entity["id"], $entity);
-				//$e->setPosition(new Vector3($entity["Pos"][0], $entity["Pos"][1], $entity["Pos"][2]), $entity["Rotation"][0], $entity["Rotation"][1]);
-				$e->setHealth(1);
+				$e->setHealth($entity["Health"] ?? 1, "generic", allowHarm: false);
 			}else{
 				$e = $this->server->api->entity->add($this->levels[$name], ENTITY_MOB, $entity["id"], $entity);
-				//$e->setPosition(new Vector3($entity["Pos"][0], $entity["Pos"][1], $entity["Pos"][2]), $entity["Rotation"][0], $entity["Rotation"][1]);
-				$e->setHealth($entity["Health"]);
+				$e->setHealth($entity["Health"] ?? $e->getHealth(), "generic", allowHarm: false);
 			}
 		}
 
@@ -147,10 +156,13 @@ class LevelAPI{
 		if($generator !== false and class_exists($generator)){
 			$generator = new $generator($options);
 		}else{
-			$generator = match (strtoupper($this->server->api->getProperty("level-type"))) {
+			$levelType = strtoupper((string) $this->server->api->getProperty("level-type"));
+			$generator = match ($levelType) {
 				"FLAT" => new SuperflatGenerator($options),
 				"VANILLA" => new VanillaGenerator($options),
-				default => new TemporalGenerator($options),
+				"INFINITE", "NEWADDITIONS" => new InfiniteGenerator($options),
+				"DEFAULT" => new TemporalGenerator($options),
+				default => throw new InvalidArgumentException("Unknown level-type \"" . $levelType . "\". Allowed types: FLAT, DEFAULT, VANILLA, INFINITE, NEWADDITIONS"),
 			};
 		}
 		$gen = new WorldGenerator($generator, $name, $seed === false ? Utils::readInt(Utils::getRandomBytes(4, false)) : (int) $seed);
@@ -166,6 +178,21 @@ class LevelAPI{
 	public function commandHandler($cmd, $params, $issuer, $alias){
 		$output = "";
 		switch($cmd){
+			case "weather":
+				$lvl = ($issuer instanceof Player) ? $issuer->level : $this->getDefault();
+				$mode = strtolower($params[0] ?? "");
+				$dur = isset($params[1]) && is_numeric($params[1]) ? (int)$params[1] * 20 : 6000;
+				if($mode === "clear" || $mode === "sun"){
+					$lvl->setWeather(0, $dur);
+					return "Weather set to clear.";
+				}elseif($mode === "rain"){
+					$lvl->setWeather(1, $dur);
+					return "Weather set to rain.";
+				}elseif($mode === "thunder" || $mode === "storm"){
+					$lvl->setWeather(2, $dur);
+					return "Weather set to thunder.";
+				}
+				return "Usage: /weather <clear|rain|thunder> [seconds]";
 			case "setwspawn":
 				if(!($issuer instanceof Player)){
 					return ("Please run this command in-game. ");

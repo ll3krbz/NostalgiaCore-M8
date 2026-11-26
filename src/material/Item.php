@@ -51,13 +51,20 @@ class Item{
 		PUMPKIN_PIE => "PumpkinPieItem",
 		BEETROOT => "BeetrootItem",
 		BEETROOT_SOUP => "BeetrootSoupItem",
-	
-		//generic
+		RAW_FISH => "RawFishItem",
+		COOKED_FISH => "CookedFishItem",
+		RAW_SALMON => "RawSalmonItem",
+		COOKED_SALMON => "CookedSalmonItem",
+		CLOWNFISH => "ClownfishItem",
+		PUFFERFISH => "PufferfishItem",
+		SWEET_BERRIES => "SweetBerriesItem",
+
 		ARROW => "ArrowItem",
 		COAL => "CoalItem",
 		DIAMOND => "DiamondItem",
 		IRON_INGOT => "IronIngotItem",
 		GOLD_INGOT => "GoldIngotItem",
+		COPPER_INGOT => "CopperIngotItem",
 		STICK => "StickItem",
 		BOWL => "BowlItem",
 		STRING => "StringItem",
@@ -69,12 +76,17 @@ class Item{
 		PAINTING => "PaintingItem",
 		SIGN => "SignItem",
 		WOODEN_DOOR => "WoodenDoorItem",
+		SPRUCE_DOOR => "SpruceDoorItem",
+		BIRCH_DOOR => "BirchDoorItem",
+		JUNGLE_DOOR => "JungleDoorItem",
+		COPPER_DOOR => "CopperDoorItem",
 		BUCKET => "BucketItem",
 		MINECART => "MinecartItem",
 		SADDLE => "SaddleItem",
 		IRON_DOOR => "IronDoorItem",
 		REDSTONE => "RedstoneItem",
 		SNOWBALL => "SnowballItem",
+		BOAT => "BoatItem",
 		LEATHER => "LeatherItem",
 		BRICK => "BrickItem",
 		CLAY => "ClayItem",
@@ -83,6 +95,7 @@ class Item{
 		BOOK => "BookItem",
 		SLIMEBALL => "SlimeballItem",
 		EGG => "EggItem",
+		FISHING_ROD => "FishingRodItem",
 		GLOWSTONE_DUST => "GlowstoneDustItem",
 		DYE => "DyeItem",
 		BONE => "BoneItem",
@@ -91,6 +104,9 @@ class Item{
 		PUMPKIN_SEEDS => "PumpkinSeedsItem",
 		MELON_SEEDS => "MelonSeedsItem",
 		SPAWN_EGG => "SpawnEggItem",
+		ITEM_FRAME => "ItemFrameItem",
+		FLOWER_POT => "FlowerPotItem",
+		ARMOR_STAND => "ArmorStandItem",
 		NETHER_BRICK => "NetherBrickItem",
 		QUARTZ => "QuartzItem",
 		CAMERA => "CameraItem",
@@ -277,6 +293,7 @@ class Item{
 			4 => 250, //IRON
 			5 => 1561, //DIAMOND(called EMERALD in disassembled code)
 			FLINT_STEEL => 64,
+			FISHING_ROD => 64,
 			SHEARS => 238,
 			BOW => 384
 		];
@@ -354,7 +371,13 @@ class Item{
 			POTATO => 1,
 			BAKED_POTATO => 6,
 			BEETROOT => 1,
-			
+			RAW_FISH => 2,
+			COOKED_FISH => 5,
+			RAW_SALMON => 2,
+			COOKED_SALMON => 6,
+			CLOWNFISH => 1,
+			PUFFERFISH => 1,
+			SWEET_BERRIES => 2,
 			default => 0
 		};
 	}

@@ -148,7 +148,15 @@ class Config{
 					$content = implode("\r\n", array_keys($this->config));
 					break;
 			}
-			@file_put_contents($this->file, $content, LOCK_EX);
+			$tmp = $this->file . ".tmp." . getmypid();
+			if(@file_put_contents($tmp, $content, LOCK_EX) !== false){
+				if(!@rename($tmp, $this->file)){
+					@file_put_contents($this->file, $content, LOCK_EX);
+					@unlink($tmp);
+				}
+			}else{
+				@file_put_contents($this->file, $content, LOCK_EX);
+			}
 			return true;
 		}else{
 			return false;

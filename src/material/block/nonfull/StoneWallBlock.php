@@ -20,12 +20,10 @@ class StoneWallBlock extends TransparentBlock{
 	
 	public static function connectsTo(Level $level, $x, $y, $z){
 		$id = $level->level->getBlockID($x, $y, $z);
-		
-		if($id == STONE_WALL || $id == FENCE_GATE) return true;
 		if($id == 0) return false;
-		
-		if(StaticBlock::getIsSolid($id) && !StaticBlock::getIsTransparent($id)){ //XXX in vanilla it uses Material->isSolidBlocking() and Tile->isCubeShaped()
-			return true; //XXX in vanilla it returns v7->material != Material::vegetable;
+		if($id == STONE_WALL || $id == FENCE_GATE || $id == COPPER_WALL || $id == PURE_STONE_WALL || ($id >= OAK_WALL && $id <= CRACKED_STONE_BRICK_WALL && $id !== DAYLIGHT_DETECTOR_INVERTED)) return true;
+		if(StaticBlock::getIsSolid($id) && !StaticBlock::getIsTransparent($id)){
+			return true;
 		}
 		return false;
 	}

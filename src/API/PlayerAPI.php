@@ -432,6 +432,7 @@ class PlayerAPI{
 			],
 			"inventory" => array_fill(0, PLAYER_SURVIVAL_SLOTS, [AIR, 0, 0]),
 			"armor" => array_fill(0, 4, [AIR, 0]),
+			"enderchest" => array_fill(0, CHEST_SLOTS, [AIR, 0, 0]),
 			"gamemode" => $this->server->gamemode,
 			"health" => 20,
 			"lastIP" => "",

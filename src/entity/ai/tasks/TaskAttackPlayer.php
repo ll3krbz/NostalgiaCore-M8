@@ -51,6 +51,7 @@ class TaskAttackPlayer extends TaskBase
 	public function isTargetValid(EntityAI $ai){
 		$e = $ai->entity;
 		if($e->target instanceof Entity && !$e->target->closed && !$e->target->dead){
+			if($e->target->isPlayer() && (($e->target->player->gamemode & 0x01) === CREATIVE || $e->target->player->gamemode === SPECTATOR)) return false;
 			$t = $e->target;
 			$xDiff = ($t->x - $e->x);
 			$yDiff = ($t->y - $e->y);

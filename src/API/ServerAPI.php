@@ -108,7 +108,7 @@ class ServerAPI{
 		console("[INFO] Loading properties...");
 		$this->config = new Config(DATA_PATH . "server.properties", CONFIG_PROPERTIES, [
 			"server-name" => "Minecraft: PE Server",
-			"description" => "Server made using NostalgiaCore",
+			"description" => "Server made using NostalgiaCore-M8",
 			"motd" => "Welcome @player to this server!",
 			"server-ip" => "",
 			"server-port" => 19132,
@@ -141,10 +141,11 @@ class ServerAPI{
 			"mushroom-spread" => Block::$mushroomSpread
 		], comments: [
 			"level-type" => [
-				"Alowed types:",
+				"Allowed types:",
 				"FLAT - flat world",
 				"DEFAULT - use one of the 4 pregenerated worlds from pocketmine",
-				"VANILLA - unfinished, attempts to generate vanilla 0.8.1 world. This geneeator is very slow."
+				"VANILLA - vanilla 0.8.1 world generator",
+				"INFINITE - infinite modifiedeight world"
 			],
 			"abort-reading-after-N-packets" => [
 				"Sets max amount of packets the server can read before forcing tick check."

@@ -54,10 +54,32 @@ class StaticBlock
 			self::setBlockBounds($b->getID(), 0, 0, 0, 1, 1, 1);
 		}
 		
-		self::setBlockBounds(BED_BLOCK, 0, 0, 0, 1, 0.5625, 1);
-		//Cake: has bounds based on world state
-		//Chest: has bounds based on world state
+		foreach([BED_BLOCK, BED_WHITE, BED_ORANGE, BED_MAGENTA, BED_LIGHT_BLUE, BED_YELLOW, BED_LIME, BED_PINK, BED_GRAY, BED_SILVER, BED_CYAN, BED_PURPLE, BED_BLUE, BED_BROWN, BED_GREEN, BED_BLACK] as $bid){
+			self::setBlockBounds($bid, 0, 0, 0, 1, 0.5625, 1);
+		}
 		self::setBlockBounds(CHEST, 0.025, 0, 0.025, 0.975, 0.95, 0.975);
+		self::setBlockBounds(ENDER_CHEST, 0.0625, 0, 0.0625, 0.9375, 0.875, 0.9375);
+		self::setBlockBounds(GRASS_PATH, 0, 0, 0, 1, 0.9375, 1);
+		self::setBlockBounds(DAYLIGHT_DETECTOR, 0, 0, 0, 1, 0.375, 1);
+		self::setBlockBounds(DAYLIGHT_DETECTOR_INVERTED, 0, 0, 0, 1, 0.375, 1);
+		self::setBlockBounds(WATER_LILY, 0.0625, 0, 0.0625, 0.9375, 0.015625, 0.9375);
+		self::setBlockBounds(FLOWER_POT_BLOCK, 0.3125, 0, 0.3125, 0.6875, 0.375, 0.6875);
+		self::setBlockBounds(ACTIVATOR_RAIL, 0, 0, 0, 1, 0.125, 1);
+		self::setBlockBounds(SWEET_BERRY_BUSH, 0.1, 0, 0.1, 0.9, 0.8, 0.9);
+		self::setBlockBounds(SEAGRASS, 0.1, 0, 0.1, 0.9, 0.8, 0.9);
+		self::setBlockBounds(DOUBLE_PLANT, 0.1, 0, 0.1, 0.9, 1.0, 0.9);
+		foreach([FLOWER_PAEONIA, FLOWER_DAISY, FLOWER_HOUSTONIA, FLOWER_ORCHID, FLOWER_ALLIUM, FLOWER_ROSE] as $fid){
+			self::setBlockBounds($fid, 0.3, 0.0, 0.3, 0.7, 0.6, 0.7);
+		}
+		foreach([DIRT_SLAB, GRASS_SLAB, SOUL_SAND_SLAB, GLOWSTONE_SLAB, REDSTONE_LAMP_SLAB, REDSTONE_LAMP_SLAB_ON, SAND_SLAB, GRAVEL_SLAB, COPPER_SLAB, ROCK_SLAB] as $sid){
+			self::setBlockBounds($sid, 0, 0, 0, 1, 0.5, 1);
+		}
+		foreach([HEAD_STEVE, HEAD_CREEPER, HEAD_ZOMBIE, HEAD_SKELETON, HEAD_SPIDER, HEAD_PIGZOMBIE, HEAD_SLIME, HEAD_COW, HEAD_PIG, HEAD_SHEEP, HEAD_CHICKEN, HEAD_VILLAGER, HEAD_OCELOT, HEAD_POLARBEAR, HEAD_TURTLE, HEAD_GIANT, HEAD_WOLF, HEAD_FOX] as $hid){
+			self::setBlockBounds($hid, 0.25, 0, 0.25, 0.75, 0.5, 0.75);
+		}
+		foreach([STONE_PRESSURE_PLATE, WOODEN_PRESSURE_PLATE, GOLD_PRESSURE_PLATE, IRON_PRESSURE_PLATE, COBBLE_PRESSURE_PLATE, SPRUCE_PRESSURE_PLATE, JUNGLE_PRESSURE_PLATE, BIRCH_PRESSURE_PLATE] as $pid){
+			self::setBlockBounds($pid, 0.0625, 0, 0.0625, 0.9375, 0.0625, 0.9375);
+		}
 		self::setBlockBounds(WHEAT_BLOCK, 0, 0, 0, 1, 0.25, 1);
 		self::setBlockBounds(CARROT_BLOCK, 0, 0, 0, 1, 0.25, 1);
 		self::setBlockBounds(POTATO_BLOCK,0, 0, 0, 1, 0.25, 1);
@@ -91,6 +113,16 @@ class StaticBlock
 		FireBlock::setFlammabilityAndCatchingChance(DOUBLE_WOOD_SLAB, 5, 20);
 		FireBlock::setFlammabilityAndCatchingChance(WOODEN_SLAB, 5, 20);
 		FireBlock::setFlammabilityAndCatchingChance(FENCE, 5, 20);
+		FireBlock::setFlammabilityAndCatchingChance(SPRUCE_FENCE, 5, 20);
+		FireBlock::setFlammabilityAndCatchingChance(BIRCH_FENCE, 5, 20);
+		FireBlock::setFlammabilityAndCatchingChance(JUNGLE_FENCE, 5, 20);
+		FireBlock::setFlammabilityAndCatchingChance(OAK_WALL, 5, 20);
+		FireBlock::setFlammabilityAndCatchingChance(SPRUCE_WALL, 5, 20);
+		FireBlock::setFlammabilityAndCatchingChance(BIRCH_WALL, 5, 20);
+		FireBlock::setFlammabilityAndCatchingChance(JUNGLE_WALL, 5, 20);
+		FireBlock::setFlammabilityAndCatchingChance(VINE, 15, 100);
+		FireBlock::setFlammabilityAndCatchingChance(DOUBLE_PLANT, 60, 100);
+		FireBlock::setFlammabilityAndCatchingChance(SWEET_BERRY_BUSH, 60, 100);
 		FireBlock::setFlammabilityAndCatchingChance(FENCE_GATE, 5, 20);
 		FireBlock::setFlammabilityAndCatchingChance(SIGN, 5, 20);
 		FireBlock::setFlammabilityAndCatchingChance(WALL_SIGN, 5, 20);

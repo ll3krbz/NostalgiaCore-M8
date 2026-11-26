@@ -57,6 +57,8 @@ class Player{
 	 * @var Item[]
 	 */
 	public $armor = [];
+	public $enderChest = [];
+	public $fishingHook = null;
 	public $loggedIn = false;
 	public $gamemode;
 	public $gmKickSoon = false;
@@ -832,6 +834,16 @@ class Player{
 	public $lastOrderX = 0;
 	public $lastOrderZ = 0;
 	
+	public function getEnderChestSlot($slot){
+		$slot = (int)$slot;
+		return $this->enderChest[$slot] ?? BlockAPI::getItem(AIR, 0, 0);
+	}
+
+	public function setEnderChestSlot($slot, Item $item){
+		$this->enderChest[(int)$slot] = $item;
+		return true;
+	}
+
 	public function orderChunks(){
 		if(!($this->entity instanceof Entity) or $this->connected === false){
 			return false;
@@ -843,13 +855,43 @@ class Player{
 		$this->lastOrderZ = $Z;
 		
 		$v = new Vector2($X, $Z);
-		for($x = 0; $x < 16; ++$x){
-			for($z = 0; $z < 16; ++$z){
-				$dist = $v->distance(new Vector2($x, $z));
-				for($y = 0; $y < 8; ++$y){
-					$d = $x . ":" . $y . ":" . $z;
-					if(!isset($this->chunksLoaded[$d])){
-						$this->chunksOrder[$d] = $dist;
+		if($this->level->level->infinite){
+			$radius = max(5, min(9, (int)$this->server->api->getProperty("view-distance", 8)));
+			$pruneDist = $radius + 2;
+			foreach($this->chunkDataSent as $ck => $sent){
+				$parts = explode(":", $ck);
+				$cx = (int)$parts[0];
+				$cz = (int)$parts[1];
+				if(abs($cx - $X) > $pruneDist || abs($cz - $Z) > $pruneDist){
+					unset($this->chunkDataSent[$ck]);
+					$this->level->freeChunk($cx, $cz, $this);
+					for($y = 0; $y < 8; ++$y){
+						unset($this->chunksLoaded["$cx:$y:$cz"]);
+					}
+				}
+			}
+			for($dx = -$radius; $dx <= $radius; ++$dx){
+				for($dz = -$radius; $dz <= $radius; ++$dz){
+					$x = $X + $dx;
+					$z = $Z + $dz;
+					$dist = $v->distance(new Vector2($x, $z));
+					for($y = 0; $y < 8; ++$y){
+						$d = $x . ":" . $y . ":" . $z;
+						if(!isset($this->chunksLoaded[$d])){
+							$this->chunksOrder[$d] = $dist;
+						}
+					}
+				}
+			}
+		}else{
+			for($x = 0; $x < 16; ++$x){
+				for($z = 0; $z < 16; ++$z){
+					$dist = $v->distance(new Vector2($x, $z));
+					for($y = 0; $y < 8; ++$y){
+						$d = $x . ":" . $y . ":" . $z;
+						if(!isset($this->chunksLoaded[$d])){
+							$this->chunksOrder[$d] = $dist;
+						}
 					}
 				}
 			}
@@ -859,6 +901,16 @@ class Player{
 	}
 	
 	public function loaddAllChunks(){
+		if($this->level->level->infinite and $this->entity instanceof Entity){
+			$cx = ((int) $this->entity->x) >> 4;
+			$cz = ((int) $this->entity->z) >> 4;
+			for($dx = -8; $dx < 8; $dx++){
+				for($dz = -8; $dz < 8; $dz++){
+					$this->useChunk($cx + $dx, $cz + $dz);
+				}
+			}
+			return;
+		}
 		for($x = 0; $x < 16; $x++){
 			for($z = 0; $z < 16; $z++){
 				$this->useChunk($x, $z);
@@ -880,6 +932,7 @@ class Player{
 		$minZ = ($Z << 4);
 		$maxZ = (($Z << 4) + 15);
 		
+		$this->level->level->ensureReadyForSend($X, $Z);
 		$pk = new ChunkDataPacket;
 		$pk->chunkX = $X;
 		$pk->chunkZ = $Z;
@@ -887,7 +940,7 @@ class Player{
 		$cnt = $this->blockQueueDataPacket($pk);
 		$this->chunkDataSent["$X:$Z"] = true;
 		
-		$tiles = $this->server->query("SELECT ID FROM tiles WHERE spawnable = 1 AND level = '{$this->level->getName()}' AND x >= $minX AND x <= $maxX AND z >= $minZ AND z <= $maxZ;");
+		$tiles = $this->server->query("SELECT ID FROM tiles WHERE (spawnable = 1 OR class = 'MixedSlab') AND level = '{$this->level->getName()}' AND x >= $minX AND x <= $maxX AND z >= $minZ AND z <= $maxZ;");
 		$this->lastChunk = false;
 		if($tiles !== false and $tiles !== true){
 			while(($tile = $tiles->fetchArray(SQLITE3_ASSOC)) !== false){
@@ -962,13 +1015,14 @@ class Player{
 		unset($this->chunksOrder[$c]);
 		$this->chunksLoaded[$c] = true;
 		$id = explode(":", $c);
-		$X = $id[0];
-		$Z = $id[2];
-		$Y = $id[1];
+		$X = (int) $id[0];
+		$Z = (int) $id[2];
+		$Y = (int) $id[1];
 		$x = $X << 4;
 		$z = $Z << 4;
 		$y = $Y << 4;
 		$this->level->useChunk($X, $Z, $this);
+		$this->level->level->ensureReadyForSend($X, $Z);
 		$Yndex = 1 << $Y;
 		for($iY = 0; $iY < 8; ++$iY){
 			if(isset($this->chunksOrder["$X:$iY:$Z"])){
@@ -984,7 +1038,22 @@ class Player{
 		$cnt = $this->blockQueueDataPacket($pk);
 		$this->chunkDataSent["$X:$Z"] = true;
 		
+		$minX = $x;
+		$maxX = $x + 15;
+		$minZ = $z;
+		$maxZ = $z + 15;
+		$tiles = $this->server->query("SELECT ID FROM tiles WHERE (spawnable = 1 OR class = 'MixedSlab') AND level = '{$this->level->getName()}' AND x >= $minX AND x <= $maxX AND z >= $minZ AND z <= $maxZ;");
+		if($tiles !== false and $tiles !== true){
+			while(($tile = $tiles->fetchArray(SQLITE3_ASSOC)) !== false){
+				$tile = $this->server->api->tile->getByID($tile["ID"]);
+				if($tile instanceof Tile){
+					$tile->spawn($this);
+				}
+			}
+		}
+
 		if($cnt === false){
+			$this->server->schedule(MAX_CHUNK_RATE, [$this, "getNextChunk"], $world);
 			return false;
 		}
 		
@@ -1886,9 +1955,13 @@ class Player{
 		$headSent = false;
 		$localeid = $this->global2localEID[$e->eid] ?? false;
 		if($localeid === false){
-			ConsoleAPI::warn("Attempt to convert global eid to local failed! (Global: {$e->eid}, Player: {$this->ip}:{$this->port}). Stacktrace: ");
-			foreach(explode("\n", (new Exception())->getTraceAsString()) as $s) ConsoleAPI::warn($s);
-			return false;
+			if(!$e->closed && $e->class !== ENTITY_PLAYER && $e->level === $this->level){
+				$e->spawn($this);
+				$localeid = $this->global2localEID[$e->eid] ?? false;
+			}
+			if($localeid === false){
+				return false;
+			}
 		}
 		
 		$svdYSpeed = $e->speedY;
@@ -2068,16 +2141,21 @@ class Player{
 			
 			$this->data->set("hotbar", $this->hotbar);
 
-			if($this->saveInventory){
-				$armor = [];
-				foreach($this->armor as $slot => $item){
-					if($item instanceof Item){
-						$armor[$slot] = [$item->getID(), $item->getMetadata()];
-					}
+			$armor = [];
+			foreach($this->armor as $slot => $item){
+				if($item instanceof Item){
+					$armor[$slot] = [$item->getID(), $item->getMetadata()];
 				}
-				$this->data->set("armor", $armor);
 			}
+			$this->data->set("armor", $armor);
 			
+			$ec = [];
+			for($s = 0; $s < CHEST_SLOTS; ++$s){
+				$item = $this->getEnderChestSlot($s);
+				$ec[$s] = [$item->getID(), $item->getMetadata(), $item->count];
+			}
+			$this->data->set("enderchest", $ec);
+
 			if($this->entity instanceof Entity){
 				$this->data->set("health", $this->entity->getHealth());
 			}
@@ -2275,9 +2353,22 @@ class Player{
 				}
 
 				$this->armor = [];
-				if(($this->gamemode & 0x01) == 0){
-					foreach($this->data->get("armor") as $slot => $item){
-						$this->armor[$slot] = BlockAPI::getItem($item[0], $item[1], $item[0] === 0 ? 0 : 1);
+				$armorData = $this->data->get("armor");
+				if(is_array($armorData)){
+					foreach($armorData as $slot => $item){
+						if(is_array($item) && count($item) >= 2){
+							$this->armor[(int)$slot] = BlockAPI::getItem($item[0], $item[1], $item[0] === 0 ? 0 : 1);
+						}
+					}
+				}
+
+				$this->enderChest = [];
+				$ecData = $this->data->exists("enderchest") ? $this->data->get("enderchest") : [];
+				if(is_array($ecData)){
+					foreach($ecData as $slot => $item){
+						if(is_array($item) && count($item) >= 3){
+							$this->enderChest[(int)$slot] = BlockAPI::getItem($item[0], $item[1], $item[2]);
+						}
 					}
 				}
 
@@ -2327,7 +2418,7 @@ class Player{
 				$pk->x = $this->data->get("position")["x"];
 				$pk->y = ceil($this->data->get("position")["y"])+1;
 				$pk->z = $this->data->get("position")["z"];
-				$pk->generator = 0;
+				$pk->generator = $this->level->level->infinite ? 1 : 0;
 				$pk->gamemode = $this->gamemode & 0x01;
 				$pk->eid = $this->entity->eid;
 				
@@ -2335,6 +2426,14 @@ class Player{
 				$this->entity->y = $pk->y-0.9;
 				$this->entity->z = $pk->z;
 				$this->dataPacket($pk);
+
+				$naPk = new LevelEventPacket;
+				$naPk->evid = 9811;
+				$naPk->x = 1;
+				$naPk->y = 0;
+				$naPk->z = 0;
+				$naPk->data = 1;
+				$this->dataPacketAlwaysRecover($naPk);
 				
 				//should cache it for client(unless the queue was full and startgamepacket was sent without settime
 				//and client receives time before startgame - TODO maybe make it ordered?)
@@ -2398,6 +2497,7 @@ class Player{
 						$this->server->api->player->spawnToAllPlayers($this);
 						$this->server->api->entity->spawnAll($this);
 						$this->server->api->entity->spawnToAll($this->entity);
+						$this->server->api->tile->spawnAll($this);
 
 						//$this->server->schedule(5, [$this->entity, "update"], [], true);
 						//$this->server->schedule(2, [$this->entity, "updateMovement"], [], true);
@@ -2409,6 +2509,14 @@ class Player{
 
 						$this->sendInventory();
 						$this->sendSettings();
+						$this->level->sendWeather($this);
+						$naPk = new LevelEventPacket;
+						$naPk->evid = 9811;
+						$naPk->x = 1;
+						$naPk->y = 0;
+						$naPk->z = 0;
+						$naPk->data = 1;
+						$this->dataPacketAlwaysRecover($naPk);
 						$this->server->schedule(50, [$this, "orderChunks"], []);
 						$this->blocked = false;
 
@@ -2485,6 +2593,9 @@ class Player{
 						}
 					}else{
 						$this->entity->setPosition($newPos, $packet->yaw, $packet->pitch, $packet->bodyYaw);
+						if($this->level->level->infinite && ($this->lastOrderX != ((int)$this->entity->x >> 4) || $this->lastOrderZ != ((int)$this->entity->z >> 4))){
+							$this->orderChunks();
+						}
 					}
 					$this->entity->updateAABB();
 				}
@@ -2564,9 +2675,7 @@ class Player{
 								$this->slot = $packet->slot;
 								$this->hotbar[$this->curHotbarIndex] = $packet->slot;
 							}else{
-								$this->curHotbarIndex = 0;
-								array_pop($this->hotbar);
-								array_unshift($this->hotbar, $this->slot);
+								$this->sendInventory();
 							}
 						}
 						
@@ -2585,9 +2694,10 @@ class Player{
 				}
 				break;
 			case ProtocolInfo::REQUEST_CHUNK_PACKET:
-				//console("request x:".$packet->chunkX.", z: ".$packet->chunkZ." chunk");
-				//$this->useChunk($packet->chunkX, $packet->chunkZ);
-				//$this->lastChunk = [$packet->chunkX, $packet->chunkZ];
+				if($this->level->level->infinite && !isset($this->chunkDataSent["{$packet->chunkX}:{$packet->chunkZ}"])){
+					$this->level->useChunk($packet->chunkX, $packet->chunkZ, $this);
+					$this->useChunk($packet->chunkX, $packet->chunkZ);
+				}
 				break;
 			case ProtocolInfo::USE_ITEM_PACKET:
 				if(!($this->entity instanceof Entity)){
@@ -2669,7 +2779,28 @@ class Player{
 				}elseif($packet->face === 0xff){
 					
 					$slotItem = $this->getHeldItem();
-					if($slotItem->getID() == SNOWBALL || $slotItem->getID() == EGG){ //TODO better way
+					if($slotItem->getID() == FISHING_ROD){
+						if($this->fishingHook instanceof FishingHook && !$this->fishingHook->closed){
+							$caught = $this->fishingHook->reelIn($this);
+							$slotItem->hurtAndBreak($caught ? 1 : 0, $this);
+						}else{
+							$radYaw = deg2rad($this->entity->yaw);
+							$radPitch = deg2rad($this->entity->pitch);
+							$hook = $this->server->api->entity->add($this->level, ENTITY_OBJECT, OBJECT_FISHING_HOOK, [
+								"x" => $this->entity->x,
+								"y" => $this->entity->y + $this->entity->getEyeHeight(),
+								"z" => $this->entity->z,
+								"speedX" => -sin($radYaw) * cos($radPitch) * 0.9,
+								"speedY" => -sin($radPitch) * 0.9 + 0.15,
+								"speedZ" => cos($radYaw) * cos($radPitch) * 0.9,
+								"shooter" => $this->entity->eid,
+							]);
+							if($hook instanceof FishingHook){
+								$this->fishingHook = $hook;
+								$this->server->api->entity->spawnToAll($hook);
+							}
+						}
+					}elseif($slotItem->getID() == SNOWBALL || $slotItem->getID() == EGG){
 						$x = $packet->x * 0.000030518;
 						$y = $packet->y * 0.000030518;
 						$z = $packet->z * 0.000030518;
@@ -2808,31 +2939,47 @@ class Player{
 				$this->toCraft = [];
 				$this->craftingType = CraftingRecipes::TYPE_INVENTORY;
 				$packet->eid = $this->eid;
+				$changed = false;
 				for($i = 0; $i < 4; ++$i){
-					$s = $packet->slots[$i];
-					if($s === 0 or $s === 255){
+					$raw = $packet->slots[$i];
+					$slot = $this->armor[$i];
+					if($raw === 0 or $raw === 255){
 						$s = BlockAPI::getItem(AIR, 0, 0);
 					}else{
-						$s = BlockAPI::getItem($s + 256, 0, 1);
+						$itemID = $raw + 256;
+						$s = BlockAPI::getItem($itemID, 0, 1);
+						if($slot->getID() === $raw){
+							$s = BlockAPI::getItem($raw, $slot->getMetadata(), 1);
+						}elseif($slot->getID() === $itemID){
+							$s = BlockAPI::getItem($itemID, $slot->getMetadata(), 1);
+						}elseif($this->hasItem($itemID) === false && $this->hasItem($raw) !== false){
+							$s = BlockAPI::getItem($raw, 0, 1);
+						}
 					}
-					$slot = $this->armor[$i];
 					
 					if($slot->getID() !== AIR && $s->getID() === AIR){
-						$this->addItem($slot->getID(), $slot->getMetadata(), $slot->count, false);
+						$this->addItem($slot->getID(), $slot->getMetadata(), $slot->count, true);
 						$this->armor[$i] = BlockAPI::getItem(AIR, 0, 0);
 						$packet->slots[$i] = 255;
+						$changed = true;
 					}elseif($s->getID() !== AIR and $slot->getID() === AIR and ($sl = $this->hasItem($s->getID())) !== false){
 						$this->armor[$i] = $this->getSlot($sl);
-						$this->setSlot($sl, BlockAPI::getItem(AIR, 0, 0), false);
+						$this->setSlot($sl, BlockAPI::getItem(AIR, 0, 0), true);
+						$changed = true;
 					}elseif($s->getID() !== AIR && $slot->getID() !== AIR and ($slot->getID() !== $s->getID() or $slot->getMetadata() !== $s->getMetadata()) and ($sl = $this->hasItem($s->getID())) !== false){
 						$item = $this->armor[$i];
 						$this->armor[$i] = $this->getSlot($sl);
-						$this->setSlot($sl, $item, false);
+						$this->setSlot($sl, $item, true);
+						$changed = true;
+					}elseif($s->getID() !== AIR && $slot->getID() === $s->getID()){
 					}else{
 						$packet->slots[$i] = 255;
+						$changed = true;
 					}
 				}
-				$this->sendArmor();
+				if($changed){
+					$this->sendArmor();
+				}
 				if($this->entity->inAction === true){
 					$this->entity->inAction = false;
 					$this->entity->inActionCounter = 0;
@@ -2867,6 +3014,13 @@ class Player{
 					break;
 				}
 				$packet->eid = $this->eid;
+				if($packet->action === 4){
+					$this->entity->crouched = true;
+					$this->entity->updateMetadata();
+				}elseif($packet->action === 5){
+					$this->entity->crouched = false;
+					$this->entity->updateMetadata();
+				}
 				$this->server->api->dhandle("entity.animate", ["eid" => $packet->eid, "entity" => $this->entity, "action" => $packet->action]);
 				break;
 			case ProtocolInfo::RESPAWN_PACKET:
@@ -2885,7 +3039,7 @@ class Player{
 				if($this->bedPosition != null){
 					[$levelname, $x, $y, $z] = $this->bedPosition;
 					$level = $this->server->api->level->get($levelname);
-					if($level === false || $level->level->getBlockID($x, $y, $z) != BED_BLOCK){
+					if($level === false || !BedBlock::isBedID($level->level->getBlockID($x, $y, $z))){
 						remove_bed:
 						$this->sendChat("The bed is missing or cannot be accessed.");
 						$this->setBedPosition(null);
@@ -2951,6 +3105,9 @@ class Player{
 							$this->entityQueueDataPacket($pk);
 
 							$this->entity->heal($foodHeal, "eating");
+							if($slot->getID() === PUFFERFISH){
+								$this->entity->harm(3, "pufferfish");
+							}
 							--$slot->count;
 							if($slot->count <= 0){
 								$this->setSlot($this->slot, BlockAPI::getItem(AIR, 0, 0), false);
@@ -3099,7 +3256,7 @@ class Player{
 							$pk->case2 = 0;
 							$this->server->api->player->broadcastPacket($this->level->players, $pk);
 						}
-					}elseif($this->windows[$packet->windowid]->class === TILE_CHEST){
+					}elseif($this->windows[$packet->windowid]->class === TILE_CHEST || $this->windows[$packet->windowid]->class === TILE_ENDER_CHEST){
 						$pk = new TileEventPacket;
 						$pk->x = $this->windows[$packet->windowid]->x;
 						$pk->y = $this->windows[$packet->windowid]->y;
@@ -3220,6 +3377,29 @@ class Player{
 					$tile->setSlot($slotn, $item, true, $offset);
 				}else{
 					$tile = $this->windows[$packet->windowid];
+					if($tile->class === TILE_ENDER_CHEST){
+						if($packet->slot < 0 || $packet->slot >= CHEST_SLOTS){
+							break;
+						}
+						$item = BlockAPI::getItem($packet->item->getID(), $packet->item->getMetadata(), $packet->item->count);
+						$slot = $this->getEnderChestSlot($packet->slot);
+						if($item->getID() !== AIR and $slot->getID() == $item->getID()){
+							if($slot->count < $item->count){
+								if($this->removeItem($item->getID(), $item->getMetadata(), $item->count - $slot->count, false) === false){
+									break;
+								}
+							}elseif($slot->count > $item->count){
+								$this->addItem($item->getID(), $item->getMetadata(), $slot->count - $item->count, false);
+							}
+						}else{
+							if($this->removeItem($item->getID(), $item->getMetadata(), $item->count, false) === false){
+								break;
+							}
+							$this->addItem($slot->getID(), $slot->getMetadata(), $slot->count, false);
+						}
+						$this->setEnderChestSlot($packet->slot, $item);
+						break;
+					}
 					if(($tile->class !== TILE_CHEST and $tile->class !== TILE_FURNACE) or $packet->slot < 0 or ($tile->class === TILE_CHEST and $packet->slot >= CHEST_SLOTS) or ($tile->class === TILE_FURNACE and $packet->slot >= FURNACE_SLOTS)){
 						break;
 					}
@@ -3299,7 +3479,26 @@ class Player{
 					break;
 				}
 				if($this->entity->riding != 0){
+					$ridden = $this->entity->level->entityList[$this->entity->riding] ?? false;
 					$this->entity->setRiding(null);
+					if($ridden instanceof Entity){
+						$dx = $ridden->x;
+						$dy = $ridden->y + $ridden->height + 0.1;
+						$dz = $ridden->z;
+						$offsets = [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]];
+						foreach($offsets as $o){
+							$tx = (int)floor($ridden->x + $o[0]);
+							$ty = (int)floor($ridden->y);
+							$tz = (int)floor($ridden->z + $o[1]);
+							if(!StaticBlock::getIsSolid($this->level->level->getBlockID($tx, $ty, $tz)) && !StaticBlock::getIsSolid($this->level->level->getBlockID($tx, $ty + 1, $tz))){
+								$dx = $tx + 0.5;
+								$dy = $ty + 0.1;
+								$dz = $tz + 0.5;
+								break;
+							}
+						}
+						$this->teleport(new Position($dx, $dy, $dz, $this->level), false, false, false, true);
+					}
 				}
 				break;
 			case ProtocolInfo::PLAYER_INPUT_PACKET:

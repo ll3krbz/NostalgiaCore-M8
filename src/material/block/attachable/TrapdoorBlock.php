@@ -1,9 +1,10 @@
 <?php
 
 class TrapdoorBlock extends TransparentBlock{
-	public static $blockID;
+	public static $blockID = TRAPDOOR;
 	public function __construct($meta = 0){
 		parent::__construct(TRAPDOOR, $meta, "Trapdoor");
+		static::$blockID = TRAPDOOR;
 		$this->isActivable = true;
 		if(($this->meta & 0x04) === 0x04){
 			$this->isFullBlock = false;
@@ -78,22 +79,26 @@ class TrapdoorBlock extends TransparentBlock{
 		);
 	}
 	public static function neighborChanged(Level $level, $x, $y, $z, $nX, $nY, $nZ, $oldID){
-		$attach = match($level->level->getBlockDamage($x, $y, $z)){
-			0, 4 => $level->level->getBlockID($x, $y, $z + 1),
-			1, 5 => $level->level->getBlockID($x, $y, $z - 1),
-			2, 6 => $level->level->getBlockID($x + 1, $y, $z),
-			3, 7 => $level->level->getBlockID($x - 1, $y, $z),
-			default => 0
+		[$id, $meta] = $level->level->getBlock($x, $y, $z);
+		if(static::$blockID !== null && $id !== static::$blockID) return;
+		$attach = match($meta & 0x03){
+			0 => [$x, $y, $z + 1],
+			1 => [$x, $y, $z - 1],
+			2 => [$x + 1, $y, $z],
+			3 => [$x - 1, $y, $z],
+			default => null
 		};
-			
-		if($attach == AIR){ //Replace with common break method
-			ServerAPI::request()->api->entity->drop(new Position($x, $y, $z, $level), BlockAPI::getItem(TRAPDOOR, 0, 1));
+		if($attach === null) return;
+		$attachId = $level->level->getBlockID($attach[0], $attach[1], $attach[2]);
+		if($attachId === AIR){
+			ServerAPI::request()->api->entity->drop(new Position($x, $y, $z, $level), BlockAPI::getItem($id, 0, 1));
 			$level->fastSetBlockUpdate($x, $y, $z, 0, 0, true);
 		}
 	}
 	
 	public function onActivate(Item $item, Player $player){
 		$this->meta ^= 0x04;
+		$this->isFullBlock = ($this->meta & 0x04) !== 0x04;
 		$this->level->setBlock($this, $this, true, false, true);
 		return true;
 	}

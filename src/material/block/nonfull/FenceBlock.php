@@ -12,18 +12,10 @@ class FenceBlock extends TransparentBlock{
 	
 	public static function canConnectTo(Level $level, $x, $y, $z){
 		$id = $level->level->getBlockID($x, $y, $z);
-		/*if($id == FENCE || $id == FENCE_GATE) return true;
-		if($id == 0) return false;
-		$mat = StaticBlock::getMaterial($id);
-		if($mat->isSolidBlocking() && tile->isCubeShaped()){ //TODO tile->isCubeShaped
-			return $mat != Material::$vegetable;
+		if($id == FENCE || $id == SPRUCE_FENCE || $id == BIRCH_FENCE || $id == JUNGLE_FENCE || $id == FENCE_GATE){
+			return true;
 		}
-		return false;*/
-		
-		if($id != FENCE && $id != FENCE_GATE){
-			return StaticBlock::getIsSolid($id) && $id != PUMPKIN;
-		}
-		return true;
+		return StaticBlock::getIsSolid($id) && $id != PUMPKIN;
 	}
 	
 	public static function getAABB(Level $level, $x, $y, $z){

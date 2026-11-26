@@ -1,7 +1,9 @@
 <?php
+
 class Pig extends Animal implements Rideable{
 	const TYPE = MOB_PIG;
-	
+	public $fedSteer = false;
+
 	public function __construct(Level $level, $eid, $class, $type = 0, $data = []){
 		$this->setSize(0.9, 0.9);
 		parent::__construct($level, $eid, $class, $type, $data);
@@ -9,7 +11,11 @@ class Pig extends Animal implements Rideable{
 		$this->server = ServerAPI::request();
 		$this->setName("Pig");
 		$this->setSpeed(0.25);
-		
+		if(!empty($this->data["Saddled"])){
+			$this->setState(1);
+		}
+		$this->fedSteer = !empty($this->data["FedSteer"]);
+
 		$this->ai->addTask(new TaskRandomWalk(1.0));
 		$this->ai->addTask(new TaskLookAtPlayer(6));
 		$this->ai->addTask(new TaskPanic(1.5));
@@ -19,69 +25,92 @@ class Pig extends Animal implements Rideable{
 		$this->ai->addTask(new TaskMate(1.0));
 		$this->ai->addTask(new TaskFollowParent(1.1));
 	}
-	/**
-	 * @return boolean
-	 */
+
 	public function isSaddled(){
 		return (boolean) $this->getState();
 	}
-	
-	/**
-	 * @param boolean $value
-	 */
+
 	public function setSaddled($value = null){
-		$this->setState($value === null ? !$this->getState() : $value);
+		$val = $value === null ? !$this->getState() : (int)(bool)$value;
+		$this->data["Saddled"] = $val;
+		$this->setState($val);
 	}
-	
+
 	public function canRide($e){
-		return $this->isSaddled() && $this->rider == 0;
+		return $this->isSaddled() && !$this->isBaby() && $this->rider == 0;
 	}
-	
+
 	public function updateEntityMovement(){
-		/*if($this->linkedEntity != 0){
-			$e = $this->level->entityList[$this->linkedEntity] ?? false;
-			if($e instanceof Entity){
-				$this->setAIMoveSpeed($this->getSpeed());
-				$this->moveStrafing = $e->player->moveStrafe;
-				$this->moveForward = $e->player->moveForward;
-				$this->yaw = $e->headYaw;
+		if($this->rider != 0){
+			$e = $this->level->entityList[$this->rider] ?? false;
+			if($e instanceof Entity && $e->isPlayer()){
+				$this->yaw = $e->yaw;
+				$this->headYaw = $e->yaw;
+				if($this->fedSteer && $e->moveForward > 0.05){
+					$this->setAIMoveSpeed($this->getSpeed());
+					$this->moveForward = 1.0;
+					$this->moveStrafing = 0.0;
+					$rad = deg2rad($this->yaw);
+					$this->speedX = -sin($rad) * 0.22;
+					$this->speedZ = cos($rad) * 0.22;
+					$this->stepHeight = 1.0;
+				}else{
+					$this->moveForward = 0.0;
+					$this->moveStrafing = 0.0;
+					$this->speedX *= 0.5;
+					$this->speedZ *= 0.5;
+				}
+				$this->speedY -= 0.08;
+				$this->move($this->speedX, $this->speedY, $this->speedZ);
+				$this->speedY *= 0.98;
+				$friction = $this->onGround ? 0.546 : 0.91;
+				$this->speedX *= $friction;
+				$this->speedZ *= $friction;
+				return;
 			}
-		}*/
-		
+		}
+		$this->stepHeight = 0.5;
 		parent::updateEntityMovement();
 	}
-	
-	public function interactWith(Entity $e, $action)
-	{
+
+	public function interactWith(Entity $e, $action){
 		if($e->isPlayer() && $action === InteractPacket::ACTION_HOLD){
 			$slot = $e->player->getHeldItem();
-			if($this->canRide($e)){
-				$e->setRiding($this);
-				return true;
+			if($this->isFood($slot->getID())){
+				$this->fedSteer = true;
 			}
-			
-			if($slot->getID() === SADDLE){
+			if($slot->getID() === SADDLE && !$this->isBaby()){
 				if(!$this->isSaddled()){
 					$e->player->consumeSingleItem(send: true);
 					$this->setSaddled(1);
 				}
-				return true; //avoid further interactions
+				return true;
 			}
-			
+			if($this->canRide($e) && !$this->isFood($slot->getID())){
+				$e->setRiding($this);
+				return true;
+			}
 		}
 		return parent::interactWith($e, $action);
 	}
-	
+
 	public function isFood($id){
 		return $id === POTATO || $id === CARROT || $id === BEETROOT;
 	}
-	
+
+	public function createSaveData(){
+		$data = parent::createSaveData();
+		$data["Saddled"] = $this->isSaddled() ? 1 : 0;
+		$data["FedSteer"] = $this->fedSteer ? 1 : 0;
+		return $data;
+	}
+
 	public function getDrops(){
 		return $this->isBaby() ? parent::getDrops() : ($this->isSaddled() ? [
-			[($this->fire > 0 ? COOKED_PORKCHOP : RAW_PORKCHOP), 0, mt_rand(0,2)],
+			[($this->fire > 0 ? COOKED_PORKCHOP : RAW_PORKCHOP), 0, mt_rand(0, 2)],
 			[SADDLE, 0, 1]
 		] : [
-			[($this->fire > 0 ? COOKED_PORKCHOP : RAW_PORKCHOP), 0, mt_rand(0,2)]
+			[($this->fire > 0 ? COOKED_PORKCHOP : RAW_PORKCHOP), 0, mt_rand(0, 2)]
 		]);
 	}
 }

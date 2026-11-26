@@ -2,8 +2,10 @@
 
 class BedItem extends Item{
 	public function __construct($meta = 0, $count = 1){
-		$this->block = BlockAPI::get(BED_BLOCK);
-		parent::__construct(BED, 0, $count, "Bed");
+		$color = $meta & 0x0F;
+		$blockId = BedBlock::getBedIDFromColor($color);
+		$this->block = BlockAPI::get($blockId);
+		parent::__construct(BED, $color, $count, "Bed");
 		$this->maxStackSize = 1;
 	}
 }

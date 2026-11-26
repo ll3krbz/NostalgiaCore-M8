@@ -108,17 +108,23 @@ class DoorBlock extends TransparentBlock{
 	
 	public static function neighborChanged(Level $level, $x, $y, $z, $nX, $nY, $nZ, $oldID){
 		if($level->level->getBlockID($x, $y - 1, $z) == AIR){
-			
 			[$id, $meta] = $level->level->getBlock($x, $y, $z);
-			
 			$level->fastSetBlockUpdate($x, $y, $z, 0, 0);
 			if(($meta & 8) == 0){
-				if($id == DOOR_BLOCK) ServerAPI::request()->api->entity->drop(new Position($x+0.5, $y, $z+0.5, $level), BlockAPI::getItem(WOODEN_DOOR, 0, 1));
-				elseif($id == IRON_DOOR_BLOCK) ServerAPI::request()->api->entity->drop(new Position($x+0.5, $y, $z+0.5, $level), BlockAPI::getItem(IRON_DOOR, 0, 1));
+				$dropMap = [
+					DOOR_BLOCK => WOODEN_DOOR,
+					IRON_DOOR_BLOCK => IRON_DOOR,
+					SPRUCE_DOOR_BLOCK => SPRUCE_DOOR,
+					BIRCH_DOOR_BLOCK => BIRCH_DOOR,
+					JUNGLE_DOOR_BLOCK => JUNGLE_DOOR,
+					COPPER_DOOR_BLOCK => COPPER_DOOR,
+				];
+				if(isset($dropMap[$id])){
+					ServerAPI::request()->api->entity->drop(new Position($x+0.5, $y, $z+0.5, $level), BlockAPI::getItem($dropMap[$id], 0, 1));
+				}
 			}
-			
 			$top = $level->level->getBlockID($x, $y + 1, $z);
-			if($top == IRON_DOOR_BLOCK || $top == DOOR_BLOCK){
+			if($top == $id){
 				$level->fastSetBlockUpdate($x, $y + 1, $z, 0, 0);
 			}
 		}

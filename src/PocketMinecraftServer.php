@@ -97,7 +97,7 @@ class PocketMinecraftServer{
 			"discord-msg" => false,
 			"discord-ru-smiles" => false,
 			"discord-webhook-url" => "none",
-			"discord-bot-name" => "NostalgiaCore Logger",
+			"discord-bot-name" => "ModifiedEight Server",
 			"despawn-mobs" => true, 
 			"mob-despawn-ticks" => 18000,
 			"enable-mob-pushing" => Living::$entityPushing,
@@ -109,8 +109,18 @@ class PocketMinecraftServer{
 			"allow-dropping-single-items" => Player::$allowDroppingSingleItems,
 			"enable-light-updates" => self::$ENABLE_LIGHT_UPDATES,
 			"min-block-breaking-progress" => self::$BLOCK_BREAKING_PROGRESS,
-			"limit-ack-packets" => MinecraftInterface::$LIMIT_ACKS,
+			"enable-fire" => true,
+			"enable-fire-spread" => true,
+			"enable-weather" => Level::$weatherEnabled,
 		], comments: [
+			"enable-fire" => [
+				"Enables or disables fire on the server",
+				"If disabled, fire cannot be placed or will not function"
+			],
+			"enable-fire-spread" => [
+				"Enables or disables fire spreading to nearby blocks",
+				"Requires enable-fire to be true"
+			],
 			"min-block-breaking-progress" => [
 				"Affects how strict block breaking speed check is.",
 				"0 - allow blocks to be mined instantly",
@@ -120,6 +130,10 @@ class PocketMinecraftServer{
 			"enable-light-updates" => [
 				"Enabling light updates may affects performance and will increase world generation time.",
 				"Disabling light updates will disable all light-related features(like light-based mob spawning)"
+			],
+			"enable-weather" => [
+				"Enables or disables weather changes on the server.",
+				"If disabled, weather will stay clear."
 			],
 			"allow-dropping-single-items" => [
 				"Allows players to drop any amount of items from stack in the slot.",
@@ -142,10 +156,6 @@ class PocketMinecraftServer{
 			],
 			"keep-chunks-loaded" => [
 				"If disabled chunks won't be loaded into memory until the player(or something else) loads them"
-			],
-			"limit-ack-packets" => [
-				"Prevents players from sending too many ACK/NACK packets if enabled",
-				"Disabling this settings may result in server getting crashed/frozen if someone sends ack packet with a lot of sequences"
 			]
 		]);
 		self::$BLOCK_BREAKING_PROGRESS = $this->extraprops->get("min-block-breaking-progress");
@@ -157,13 +167,15 @@ class PocketMinecraftServer{
 		Living::$despawnMobs = $this->extraprops->get("despawn-mobs");
 		Living::$despawnTimer = $this->extraprops->get("mob-despawn-ticks");
 		Living::$entityPushing = $this->extraprops->get("enable-mob-pushing");
+		
 		self::$KEEP_CHUNKS_LOADED = $this->extraprops->get("keep-chunks-loaded");
 		self::$ENABLE_LIGHT_UPDATES = $this->extraprops->get("enable-light-updates");
+		Level::$weatherEnabled = (bool)$this->extraprops->get("enable-weather");
 		PocketMinecraftServer::$SAVE_PLAYER_DATA = $this->extraprops->get("save-player-data");
-		Explosion::$enableExplosions = $this->extraprops->get("enable-explosions");
-		NetherReactorBlock::$enableReactor = $this->extraprops->get("enable-nether-reactor");
-		MinecraftInterface::$LIMIT_ACKS = $this->extraprops->get("limit-ack-packets");
-		
+		$explVal = $this->extraprops->get("enable-explosions");
+		Explosion::$enableExplosions = !($explVal === false || $explVal === 0 || $explVal === "0" || strtolower((string)$explVal) === "off" || strtolower((string)$explVal) === "false" || strtolower((string)$explVal) === "no");
+		$reactorVal = $this->extraprops->get("enable-nether-reactor");
+		NetherReactorBlock::$enableReactor = !($reactorVal === false || $reactorVal === 0 || $reactorVal === "0" || strtolower((string)$reactorVal) === "off" || strtolower((string)$reactorVal) === "false" || strtolower((string)$reactorVal) === "no");
 		if(self::$TICKING_MODE == self::TICK_F20TPS){
 			ConsoleAPI::warn("Forcing 20 tps. This may result in higher CPU usage!");
 		}
@@ -172,9 +184,6 @@ class PocketMinecraftServer{
 		}
 		if(!self::$ENABLE_LIGHT_UPDATES){
 			ConsoleAPI::warn("Light updates are disabled: this should decrease memory consumption and increase performance, but will prevent all existing light from updating and disable some light-dependant features.");
-		}
-		if(!MinecraftInterface::$LIMIT_ACKS){
-			ConsoleAPI::warn("ACK packet limit is disabled: server can be frozen or crashed using bad ACK packets!");
 		}
 		if($this->extraprops->get("discord-msg")){
 			if($this->extraprops->get("discord-webhook-url") !== "none"){
@@ -278,15 +287,15 @@ class PocketMinecraftServer{
 	 * @param string $reason
 	 */
 	public function close($reason = "server stop"){
-		$this->onShutdown();
 		if($this->stop !== true){
+			$this->onShutdown();
 			if(is_int($reason)){
 				$reason = "signal stop";
 			}
 			if(($this->api instanceof ServerAPI) === true){
 				if(($this->api->chat instanceof ChatAPI) === true){
 					$this->api->chat->send(false, "Stopping server...");
-					self::$_tmp = new StopMessageThread($this, "[INFO] Stopping server..."); //broadcast didnt want to send message to discord for some reason
+					self::$_tmp = new StopMessageThread($this, "[INFO] Stopping server...");
 				}
 			}
 			$this->stop = true;
@@ -298,8 +307,8 @@ class PocketMinecraftServer{
 					$t->notify();
 				}, $this->asyncThread);
 			}
+			release_lock();
 		}
-		release_lock();
 	}
 	
 	public function send2Discord($msg){

@@ -988,22 +988,26 @@ class Entity extends Position
 		$x = (int)$this->x;
 		$y = (int)$this->boundingBox->minY;
 		$z = (int)$this->z;
-		return $this->level->level->getBlockID($x, $y, $z) === LADDER;
+		$id = $this->level->level->getBlockID($x, $y, $z);
+		return $id === LADDER || $id === VINE;
 	}
 	
 	public function fall(){
 		if($this->isPlayer()){
-			
+			$fallDistance = max(0, $this->fallStart - $this->y);
 			$x = floor($this->x);
-			$y = floor($this->y - 1); //TODO not 1
+			$y = floor($this->y - 1);
 			$z = floor($this->z);
 			$bid = $this->level->level->getBlockID($x, $y, $z);
 			if($bid > 0){
 				$clz = StaticBlock::getBlock($bid);
-				$clz::fallOn($this->level, $x, $y, $z, $this, $this->fallStart - $this->y);
+				$clz::fallOn($this->level, $x, $y, $z, $this, $fallDistance);
 			}
-			
-			$dmg = ceil($this->fallStart - $this->y - 3);
+			$this->fallStart = $this->y;
+			if($bid === SLIME_BLOCK && !$this->crouched){
+				return;
+			}
+			$dmg = (int) ceil($fallDistance - 3);
 			if($dmg > 0){
 				$this->harm($dmg, "fall");
 			}
@@ -1015,9 +1019,12 @@ class Entity extends Position
 	}
 	
 	public function updateFallState($fallTick){
-		if($this->onGround && $this->fallDistance > 0){
-			$this->fall();
+		if($this->onGround){
+			if($this->fallDistance > 0){
+				$this->fall();
+			}
 			$this->fallDistance = 0;
+			$this->fallStart = $this->y;
 		}elseif($fallTick < 0){
 			$this->fallDistance -= $fallTick;
 		}
@@ -1437,7 +1444,7 @@ class Entity extends Position
 			"speedX" => $this->speedX,
 			"speedY" => $this->speedY,
 			"speedZ" => $this->speedZ,
-			
+			"State" => $this->state,
 		];
 		if($this->class === ENTITY_OBJECT){
 			$data["TileX"] = $this->x;
@@ -1527,7 +1534,38 @@ class Entity extends Position
 			$this->knockbackTime = 10;
 		}
 
+		if($ret !== false && $ret !== 0){
+			$this->notifyOwnedWolves($cause);
+		}
 		return $ret;
+	}
+
+	protected function notifyOwnedWolves($cause){
+		if(!($this->level instanceof Level)) return;
+		$attacker = is_numeric($cause) ? ($this->level->entityList[$cause] ?? false) : false;
+		if($this->isPlayer() && $attacker instanceof Entity && !$attacker->dead){
+			$ownerName = $this->player->iusername ?? "";
+			if($ownerName !== ""){
+				foreach($this->level->entityList as $e){
+					if($e instanceof Wolf && $e->tame && !$e->sitting && $e->owner === $ownerName && !$e->dead && $e->eid !== $attacker->eid){
+						if($attacker->isPlayer() && $attacker->player !== null && ($attacker->player->gamemode & 0x01) === CREATIVE) continue;
+						$e->target = $attacker;
+					}
+				}
+			}
+		}
+		if($attacker instanceof Entity && $attacker->isPlayer() && !$this->dead && $this->eid !== $attacker->eid){
+			$ownerName = $attacker->player->iusername ?? "";
+			if($ownerName !== ""){
+				foreach($this->level->entityList as $e){
+					if($e instanceof Wolf && $e->tame && !$e->sitting && $e->owner === $ownerName && !$e->dead && $e->eid !== $this->eid){
+						if($this->isPlayer() && $this->player !== null && ($this->player->gamemode & 0x01) === CREATIVE) continue;
+						if($this instanceof Wolf && $this->tame && $this->owner === $ownerName) continue;
+						$e->target = $this;
+					}
+				}
+			}
+		}
 	}
 
 	public function setState($v)

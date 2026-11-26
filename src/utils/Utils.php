@@ -15,8 +15,8 @@ class Utils{
 	const emojiRegex = "([*#0-9](?>\\xEF\\xB8\\x8F)?\\xE2\\x83\\xA3|\\xC2[\\xA9\\xAE]|\\xE2..(\\xF0\\x9F\\x8F[\\xBB-\\xBF])?(?>\\xEF\\xB8\\x8F)?|\\xE3(?>\\x80[\\xB0\\xBD]|\\x8A[\\x97\\x99])(?>\\xEF\\xB8\\x8F)?|\\xF0\\x9F(?>[\\x80-\\x86].(?>\\xEF\\xB8\\x8F)?|\\x87.\\xF0\\x9F\\x87.|..(\\xF0\\x9F\\x8F[\\xBB-\\xBF])?|(((?<zwj>\\xE2\\x80\\x8D)\\xE2\\x9D\\xA4\\xEF\\xB8\\x8F\k<zwj>\\xF0\\x9F..(\k<zwj>\\xF0\\x9F\\x91.)?|(\\xE2\\x80\\x8D\\xF0\\x9F\\x91.){2,3}))?))";
 	public static function getEntityTypeByID($id){
 		return match ($id) {
-			10, 11, 12, 13, 32, 33, 34, 35, 36 => ENTITY_MOB,
-			62, 65, 80, 81, 82, 83, 84 => ENTITY_OBJECT,
+			10, 11, 12, 13, 14, 15, 17, 21, 22, 26, 27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 44, 53, 120, 121 => ENTITY_MOB,
+			41, 62, 65, 71, 78, 80, 81, 82, 83, 84, 90 => ENTITY_OBJECT,
 			66 => FALLING_SAND,
 			default => $id,
 		};

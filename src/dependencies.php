@@ -109,9 +109,21 @@ require_once(FILE_PATH . "/src/entity/Living.php");
 require_once(FILE_PATH . "/src/entity/Creature.php");
 require_once(FILE_PATH . "/src/entity/Ageable.php");
 require_once(FILE_PATH . "/src/entity/Animal.php");
+require_once(FILE_PATH . "/src/entity/Monster.php");
+require_once(FILE_PATH . "/src/entity/Vehicle.php");
+require_once(FILE_PATH . "/src/entity/monster/Zombie.php");
 
 require_once(FILE_PATH . "/src/world/MobSpawner.php");
 
+require_once(FILE_PATH . "/src/material/Block.php");
+require_once(FILE_PATH . "/src/material/block/FlowableBlock.php");
+require_once(FILE_PATH . "/src/material/block/misc/BedBlock.php");
+require_once(FILE_PATH . "/src/material/block/nonfull/FenceBlock.php");
+require_once(FILE_PATH . "/src/material/block/nonfull/StoneWallBlock.php");
+require_once(FILE_PATH . "/src/material/block/nonfull/GlassPaneBlock.php");
+require_once(FILE_PATH . "/src/material/block/nonfull/SlabBlock.php");
+require_once(FILE_PATH . "/src/material/block/nonfull/RailBaseBlock.php");
+require_once(FILE_PATH . "/src/material/block/attachable/TrapdoorBlock.php");
 require_once(FILE_PATH . "/src/material/Item.php");
 require_once(FILE_PATH . "/src/material/item/base/ItemTool.php");
 require_once(FILE_PATH . "/src/material/item/base/ItemHoe.php");

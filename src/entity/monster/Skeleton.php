@@ -20,7 +20,9 @@ class Skeleton extends Monster{
 	}
 	
 	public function updateBurning(){
-		if($this->fire > 0 || !$this->level->isDay() || $this->inWater){
+		$timeOfDay = $this->level->getTime() % 19200;
+		$isDay = $timeOfDay >= 0 && $timeOfDay < 12000;
+		if($this->fire > 0 || !$isDay || $this->inWater){
 			return false;
 		}
 		//bad fix for burning in water

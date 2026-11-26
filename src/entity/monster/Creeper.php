@@ -1,7 +1,7 @@
 <?php
 class Creeper extends Monster{
 	const TYPE = MOB_CREEPER;
-	const EXPL_TIME = 30;
+	const EXPL_TIME = 45;
 	public $timeUntilExplode;
 	public $activatedByPlayer = false;
 	function __construct(Level $level, $eid, $class, $type = 0, $data = []){

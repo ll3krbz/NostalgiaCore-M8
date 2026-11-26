@@ -50,7 +50,7 @@ class ConsoleAPI{
 
 	function __destruct(){
 		$this->server->deleteEvent($this->event);
-		if(!defined("NO_THREADS")){
+		if(!defined("NO_THREADS") && $this->loop !== null){
 			$this->loop->stop();
 			$this->loop->notify();
 			usleep(50000);

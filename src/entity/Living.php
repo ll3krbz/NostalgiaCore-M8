@@ -39,7 +39,8 @@ abstract class Living extends Entity implements Pathfindable{
 	}
 	
 	public function fall(){
-		$dmg = ceil($this->fallDistance - 3);
+		$dmg = (int) ceil($this->fallDistance - 3);
+		$this->fallStart = $this->y;
 		if($dmg > 0){
 			$this->harm($dmg, "fall");
 		}

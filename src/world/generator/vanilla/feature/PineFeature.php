@@ -35,15 +35,18 @@ class PineFeature extends Feature
 		
 		$i2 = $level->level->getBlockID($x, $y - 1, $z);
 		if(($i2 != GRASS && $i2 != DIRT) || $y >= 128 - $l - 1) return false;
-		$level->level->setBlockID($x, $y - 1, $z, DIRT);
+		$level->level->setBlockRawFast($x, $y - 1, $z, DIRT, 0);
 		$k2 = 0;
 		for($i3 = $y + $l; $i3 >= $y + $i1; --$i3){
 			for($l3 = $x - $k2; $l3 <= $x + $k2; ++$l3){
 				$k4 = $l3 - $x;
 				for($l4 = $z - $k2; $l4 <= $z + $k2; ++$l4){
 					$i5 = $l4 - $z;
-					if((abs($k4) != $k2 || abs($i5) != $k2 || $k2 <= 0)/* && !Block.opaqueCubeLookup[world.getBlockId(l3, i3, l4)] TODO opaque*/){
-						$level->level->setBlock($l3, $i3, $l4, LEAVES, 1);
+					if(abs($k4) != $k2 || abs($i5) != $k2 || $k2 <= 0){
+						$cur = $level->level->getBlockID($l3, $i3, $l4);
+						if($cur === AIR || $cur === LEAVES || $cur === VINE || $cur === SNOW_LAYER || $cur === TALL_GRASS){
+							$level->level->setBlockRawFast($l3, $i3, $l4, LEAVES, 1);
+						}
 					}
 				}
 			}
@@ -59,10 +62,11 @@ class PineFeature extends Feature
 		
 		for($j3 = 0; $j3 < $l - 1; ++$j3){
 			$i4 = $level->level->getBlockID($x, $y + $j3, $z);
-			if($i4 == 0 || $i4 == LEAVES){
-				$level->level->setBlock($x, $y + $j3, $z, WOOD, 1);
+			if($i4 == 0 || $i4 == LEAVES || $i4 == SNOW_LAYER || $i4 == TALL_GRASS){
+				$level->level->setBlockRawFast($x, $y + $j3, $z, WOOD, 1);
 			}
 		}
+		return true;
 	}
 }
 

@@ -44,7 +44,8 @@ class SugarcaneBlock extends FlowableBlock{
 			$b1 = $level->level->getBlockID($x, $y - 1, $z + 1);
 			$b2 = $level->level->getBlockID($x - 1, $y - 1, $z);
 			$b3 = $level->level->getBlockID($x + 1, $y - 1, $z);
-			if($b0 != WATER && $b0 != STILL_WATER && $b1 != WATER && $b1 != STILL_WATER && $b2 != WATER && $b2 != STILL_WATER && $b3 != WATER && $b3 != STILL_WATER){
+			$isWater = function($id){ return $id == WATER || $id == STILL_WATER || $id == SEAGRASS; };
+			if(!$isWater($b0) && !$isWater($b1) && !$isWater($b2) && !$isWater($b3)){
 				$level->fastSetBlockUpdate($x, $y, $z, 0, 0, true);
 				ServerAPI::request()->api->entity->drop(new Position($x, $y, $z, $level), BlockAPI::getItem(SUGARCANE));
 			}
@@ -85,7 +86,8 @@ class SugarcaneBlock extends FlowableBlock{
 				$b1 = $level->level->getBlockID($x, $y - 1, $z + 1);
 				$b2 = $level->level->getBlockID($x - 1, $y - 1, $z);
 				$b3 = $level->level->getBlockID($x + 1, $y - 1, $z);
-				if($b0 == WATER || $b0 == STILL_WATER || $b1 == WATER || $b1 == STILL_WATER || $b2 == WATER || $b2 == STILL_WATER || $b3 == WATER || $b3 == STILL_WATER){
+				$isWater = function($id){ return $id == WATER || $id == STILL_WATER || $id == SEAGRASS; };
+				if($isWater($b0) || $isWater($b1) || $isWater($b2) || $isWater($b3)){
 					$level->fastSetBlockUpdate($block->x, $block->y, $block->z, SUGARCANE_BLOCK, 0, true);
 					return true;
 				}

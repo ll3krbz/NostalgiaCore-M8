@@ -24,7 +24,7 @@ class Monster extends Creature{
 	}
 	
 	public function isPlayerValid(Player $player){
-		return $player->spawned && !$player->entity->dead;
+		return $player->spawned && !$player->entity->dead && ($player->gamemode & 0x01) !== CREATIVE && $player->gamemode !== SPECTATOR;
 	}
 	
 	public function handlePrePlayerSearcher(){

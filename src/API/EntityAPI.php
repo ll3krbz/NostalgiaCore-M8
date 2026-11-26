@@ -26,16 +26,31 @@ class EntityAPI{
 	
 	public function commandHandler($cmd, $args, $issuer, $alias){
 		$mob = [
-			"chicken" => 10,
-			"cow" => 11,
-			"pig" => 12,
-			"sheep" => 13,
-			
-			"zombie" => 32,
-			"creeper" => 33,
-			"skeleton" => 34,
-			"spider" => 35,
-			"pigman" => 36
+			"chicken" => MOB_CHICKEN,
+			"cow" => MOB_COW,
+			"pig" => MOB_PIG,
+			"sheep" => MOB_SHEEP,
+			"wolf" => MOB_WOLF,
+			"villager" => MOB_VILLAGER,
+			"squid" => MOB_SQUID,
+			"snowman" => MOB_SNOWMAN,
+			"ocelot" => MOB_OCELOT,
+			"polarbear" => MOB_POLAR_BEAR,
+			"cod" => MOB_COD,
+			"salmon" => MOB_SALMON,
+			"pufferfish" => MOB_PUFFERFISH,
+			"tropicalfish" => MOB_TROPICAL_FISH,
+			"fox" => MOB_FOX,
+			"turtle" => MOB_TURTLE,
+			"frog" => MOB_FROG,
+			"zombie" => MOB_ZOMBIE,
+			"creeper" => MOB_CREEPER,
+			"skeleton" => MOB_SKELETON,
+			"spider" => MOB_SPIDER,
+			"pigman" => MOB_PIGMAN,
+			"slime" => MOB_SLIME,
+			"zombievillager" => MOB_ZOMBIE_VILLAGER,
+			"giant" => MOB_GIANT,
 		];
 		$output = "";
 		switch($cmd){
@@ -50,14 +65,15 @@ class EntityAPI{
 					return "Usage: /$cmd <mob> [amount] [baby]";
 				}
 				
-				if(is_int($args[0])) $type = $args[0];
+				if(is_numeric($args[0])) $type = (int)$args[0];
 				else $type = $mob[strtolower($args[0])] ?? 0;
-				if($type < 10 || $type > 36){
+				$validMobs = array_flip($mob);
+				if(!isset($validMobs[$type])){
 					if($args[0] != "secret") return "Unknown mob.";
 				}
-				$mobName = $args[0] == "secret" ? "" : ucfirst(array_flip($mob)[$type]);
-				
-				if(((isset($args[1]) && strtolower($args[1]) === "baby") || (isset($args[2]) && strtolower($args[2]) === "baby")) && !Utils::in_range($type, 10, 13)){
+				$mobName = $args[0] == "secret" ? "" : ucfirst($validMobs[$type]);
+				$ageableTypes = [MOB_CHICKEN, MOB_COW, MOB_PIG, MOB_SHEEP, MOB_WOLF, MOB_OCELOT, MOB_FOX, MOB_POLAR_BEAR, MOB_TURTLE, MOB_VILLAGER];
+				if(((isset($args[1]) && strtolower($args[1]) === "baby") || (isset($args[2]) && strtolower($args[2]) === "baby")) && !in_array($type, $ageableTypes, true)){
 					return "$mobName cannot be a baby!";
 				}
 				

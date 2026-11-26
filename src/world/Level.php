@@ -2,6 +2,7 @@
 
 class Level{
 	public static $disableEmojisOnSigns = true;
+	public static $weatherEnabled = true;
 	/**
 	 * @var Config
 	 */
@@ -21,12 +22,17 @@ class Level{
 	public $players = [];
 	
 	public $tiles, $blockUpdates, $nextSave, $level, $mobSpawner, $totalMobsAmount = 0;
+	public $generator = null;
 	private $time, $startCheck, $startTime, $server, $name, $usedChunks, $changedBlocks, $changedCount, $stopTime;
 	
 	public $randInt1, $randInt2;
 	public $queuedBlockUpdates = [];
 	
 	public $forceDisableBlockQueue = false;
+	public $weatherType = 0;
+	public $rainLevel = 0.0;
+	public $weatherTicks = 12000;
+	public $morningFogTicks = 0;
 	
 	public static $randomUpdateBlocks = [
 		FIRE => true,
@@ -43,11 +49,14 @@ class Level{
 		WHEAT_BLOCK => true,
 		DIRT => true,
 		GRASS => true,
+		MYCELIUM => true,
 		LEAVES => true,
 		SNOW_LAYER => true,
 		ICE => true,
 		RED_MUSHROOM => true,
-		BROWN_MUSHROOM => true
+		BROWN_MUSHROOM => true,
+		SWEET_BERRY_BUSH => true,
+		VINE => true
 	];
 	
 	public function __construct(PMFLevel $level, Config $entities, Config $tiles, Config $blockUpdates, $name){
@@ -452,6 +461,27 @@ class Level{
 		if($this->nextSave < $now){
 			$this->save(false, true, true, true);
 		}
+		if($this->level->infinite){
+			$viewDist = max(9, min(14, (int)$this->server->api->getProperty("view-distance", 8) + 4));
+			foreach($this->level->chunks as $index => $chunkData){
+				if($chunkData === false or !is_array($chunkData)) continue;
+				$this->level->getXZ($index, $cX, $cZ);
+				if($this->isSpawnChunk($cX, $cZ)) continue;
+				$near = false;
+				foreach($this->players as $p){
+					if(!($p->entity instanceof Entity)) continue;
+					$pcX = ((int) $p->entity->x) >> 4;
+					$pcZ = ((int) $p->entity->z) >> 4;
+					if(abs($cX - $pcX) <= $viewDist and abs($cZ - $pcZ) <= $viewDist){
+						$near = true;
+						break;
+					}
+				}
+				if(!$near){
+					$this->level->unloadChunk($cX, $cZ, true);
+				}
+			}
+		}
 	}
 
 	public function isSpawnChunk($X, $Z){
@@ -466,6 +496,7 @@ class Level{
 	}
 
 	public function setBlockRaw(Vector3 $pos, Block $block, $direct = true, $send = true){
+		if($this->level->infinite) $direct = true;
 		if(($ret = $this->level->setBlock($pos->x, $pos->y, $pos->z, $block->getID(), $block->getMetadata())) === true and $send !== false){
 			if($direct === true){
 				$this->addBlockToSendQueue($pos->x, $pos->y, $pos->z, $block->id, $block->meta);
@@ -592,6 +623,25 @@ class Level{
 		//TODO special way to do it for some blocks
 		
 		$bl = $this->level->getBlockLight($x, $y, $z);
+		if(!PocketMinecraftServer::$ENABLE_LIGHT_UPDATES){
+			$max = 0;
+			for($dx = -7; $dx <= 7; ++$dx){
+				for($dz = -7; $dz <= 7; ++$dz){
+					for($dy = -5; $dy <= 5; ++$dy){
+						$bx = $x + $dx; $by = $y + $dy; $bz = $z + $dz;
+						if($by < 0 || $by > 127) continue;
+						$id = $this->level->getBlockID($bx, $by, $bz);
+						$emit = StaticBlock::$lightEmission[$id] ?? 0;
+						if($emit <= 0) continue;
+						$dist = abs($dx) + abs($dy) + abs($dz);
+						$v = $emit - $dist;
+						if($v > $max) $max = $v;
+						if($max >= 15) return 15;
+					}
+				}
+			}
+			$bl = max($bl, $max);
+		}
 		$l = 0; ///*$this->level->getBrightness(LIGHTLAYER_SKY, $x, $y, $z)*/ (15 - $this->skyDarken); no skylight is implemnted
 		if($bl > $l) $l = $bl;
 		if($l < 0) $l = 0;
@@ -610,80 +660,20 @@ class Level{
 	 */
 	public function updateLight($layer, $minX, $minY, $minZ, $maxX, $maxY, $maxZ){
 		if(!PocketMinecraftServer::$ENABLE_LIGHT_UPDATES) return;
-		/*$max = 5; //no idea is it needed for block light
-		$sz = $this->lightUpdateIndx;
-		if($sz < $max) $max = $sz;
-		for($i = 0; $i < $max; ++$i){
-			$upd = $this->lightUpdates[$i];
-			$llayer = $upd >> 48;
-			
-			if($layer == $llayer){
-				$maZ = $upd & 0xff;
-				$maY = ($upd >> 8) & 0xff;
-				$maX = ($upd >> 16) & 0xff;
-				$miZ = ($upd >> 24) & 0xff;
-				$miY = ($upd >> 32) & 0xff;
-				$miX = ($upd >> 40) & 0xff;
-				if($miX <= $minX && $miY <= $minY && $miZ <= $minZ && $maX >= $maxX && $maY >= $maxY && $maZ >= $maxZ){
-					//console("light happen is scheduled to happen already");
-					return;
-				}
-				if($miX-1 > $minX || $miY-1 > $minY || $miZ-1 > $minZ || $maX+1 < $maxX || $maY+1 < $maxY || $maZ+1 < $maxZ){
-					continue;
-				}
-				if($miX < $minX) $minX = $miX;
-				if($miY < $minY) $minY = $miY;
-				if($miZ < $minZ) $minZ = $miZ;
-				if($maX > $maxX) $maxX = $maX;
-				if($maY > $maxY) $maxY = $maY;
-				if($maZ > $maxZ) $maxZ = $maZ;
-				
-				if((($maxZ-$minZ)*($maX-$minY)*($maxX-$minX) - ($maX-$miX)*($maZ-$miZ)*($maY-$miY)) > 2){
-					continue;
-				}
-				
-				$indx = $i;
-				goto update_light_in_array;
-			}
-		}*/
-		$indx = ++$this->lightUpdateIndx;
-		/*if($maxX < $minX){
-			$s = $minX;
-			$minX = $maxX;
-			$maxX = $s;
-		}
-		if($maxY < $minY){
-			$s = $minY;
-			$minY = $maxY;
-			$maxY = $s;
-		}
-		if($maxZ < $minZ){
-			$s = $minZ;
-			$minZ = $maxZ;
-			$maxZ = $s;
-		}
-		
-		update_light_in_array:
-		if($minX < 0) $minX = 0;
-		if($minX > 255) $minX = 255;
 		if($minY < 0) $minY = 0;
-		if($minY > 127) $minY = 127;
-		if($minZ < 0) $minZ = 0;
-		if($minZ > 255) $minZ = 255;
-		
-		if($maxX < 0) $minX = 0;
-		if($maxX > 255) $minX = 255;
-		if($maxY < 0) $minY = 0;
-		if($maxY > 127) $minY = 127;
-		if($maxZ < 0) $maxZ = 0;
-		if($maxZ > 255) $maxZ = 255;*/
-		
-		$update = ($layer << 48) | ($minX << 40) | ($minY << 32) | ($minZ << 24) | ($maxX << 16) | ($maxY << 8) | ($maxZ);
-		$this->lightUpdates[$indx] = $update;
+		if($maxY > 127) $maxY = 127;
+		$indx = ++$this->lightUpdateIndx;
+		if($this->level->infinite){
+			$this->lightUpdates[$indx] = [(int)$layer, (int)$minX, (int)$minY, (int)$minZ, (int)$maxX, (int)$maxY, (int)$maxZ];
+		}else{
+			$update = ($layer << 48) | ($minX << 40) | ($minY << 32) | ($minZ << 24) | ($maxX << 16) | ($maxY << 8) | ($maxZ);
+			$this->lightUpdates[$indx] = $update;
+		}
 	}
 	
 	public function updateLightIfOtherThan($layer, $x, $y, $z, $level){
-		if($y < 0 || $y > 127 || $x < 0 || $x > 255 || $z < 0 || $z > 255) return;
+		if($y < 0 || $y > 127) return;
+		if(!$this->level->infinite && ($x < 0 || $x > 255 || $z < 0 || $z > 255)) return;
 		if($layer == 0){
 			$blockID = $this->level->getBlockID($x, $y, $z);
 			$emission = StaticBlock::$lightEmission[$blockID];
@@ -701,42 +691,103 @@ class Level{
 			$upd = $this->lightUpdates[$this->lightUpdateIndx];
 			unset($this->lightUpdates[$this->lightUpdateIndx]);
 			--$this->lightUpdateIndx;
-			$maxZ = $upd & 0xff;
-			$maxY = ($upd >> 8) & 0xff;
-			$maxX = ($upd >> 16) & 0xff;
-			$minZ = ($upd >> 24) & 0xff;
-			$minY = ($upd >> 32) & 0xff;
-			$minX = ($upd >> 40) & 0xff;	
-			$layer = $upd >> 48;
+			if(is_array($upd)){
+				[$layer, $minX, $minY, $minZ, $maxX, $maxY, $maxZ] = $upd;
+			}else{
+				$maxZ = $upd & 0xff;
+				$maxY = ($upd >> 8) & 0xff;
+				$maxX = ($upd >> 16) & 0xff;
+				$minZ = ($upd >> 24) & 0xff;
+				$minY = ($upd >> 32) & 0xff;
+				$minX = ($upd >> 40) & 0xff;
+				$layer = $upd >> 48;
+			}
 			if($layer == 0) $this->handleBlockLightUpdate($minX, $minY, $minZ, $maxX, $maxY, $maxZ);
-			else console("wha");
 			if(!--$limit) return true;
 		}while($this->lightUpdateIndx >= 0);
 		if(count($this->lightUpdates) > 0) return true;
-		$this->lightUpdates = []; //php uses a lot of memory without this thing if it performed a lot of light updates
+		$this->lightUpdates = [];
 		return false;
+	}
+
+	public function setWeather($type, $duration = 6000){
+		$this->weatherType = max(0, min(2, (int)$type));
+		$this->weatherTicks = max(200, (int)$duration);
+		$this->rainLevel = $this->weatherType > 0 ? 1.0 : 0.0;
+		$this->broadcastWeather();
+	}
+
+	public function sendWeather(Player $player){
+		$pk = new LevelEventPacket;
+		$pk->evid = 9810;
+		$pk->x = (int)$this->weatherType;
+		$pk->y = (int)round($this->rainLevel * 1000);
+		$pk->z = (int)$this->morningFogTicks;
+		$pk->data = (int)$this->weatherTicks;
+		$player->dataPacket($pk);
+	}
+
+	public function broadcastWeather(){
+		foreach($this->players as $player){
+			if($player->spawned){
+				$this->sendWeather($player);
+			}
+		}
+	}
+
+	public function tickWeather(){
+		if(!self::$weatherEnabled){
+			if($this->weatherType !== 0 || $this->rainLevel > 0.0){
+				$this->weatherType = 0;
+				$this->rainLevel = 0.0;
+				$this->weatherTicks = 12000;
+				$this->broadcastWeather();
+			}
+			return;
+		}
+		if(--$this->weatherTicks <= 0){
+			if($this->weatherType === 0){
+				$this->weatherType = mt_rand(0, 4) === 0 ? 2 : 1;
+				$this->weatherTicks = mt_rand(12000, 24000);
+			}else{
+				$this->weatherType = 0;
+				$this->weatherTicks = mt_rand(48000, 96000);
+			}
+			$this->broadcastWeather();
+		}
+		if($this->weatherType > 0){
+			if($this->rainLevel < 1.0){
+				$this->rainLevel = min(1.0, $this->rainLevel + 0.01);
+			}
+		}elseif($this->rainLevel > 0.0){
+			$this->rainLevel = max(0.0, $this->rainLevel - 0.01);
+		}
+		if(($this->server->ticks % 200) === 0){
+			$this->broadcastWeather();
+		}
 	}
 	public function onTick(PocketMinecraftServer $server, $currentTime){
 		$this->level->forceLightUpdatesIfNeeded();
 		
 		if(!$this->stopTime) ++$this->time;
-		for($cX = 0; $cX < 16; ++$cX){
-			for($cZ = 0; $cZ < 16; ++$cZ){
-				$index = $this->level->getIndex($cX, $cZ);
-				if(!isset($this->level->chunks[$index]) || $this->level->chunks[$index] === false) continue;
-				$ch = &$this->level->chunks[$index];
-				for($c = 0; $c <= 20; ++$c){
-					$xyz = mt_rand(0, 0xffffffff) >> 2;
-					$x = $xyz & 0xf;
-					$z = ($xyz >> 8) & 0xf;
-					$y = ($xyz >> 16) & 0x7f;
-					$cy = $ch[$y >> 4];
-					if($cy === false) continue;
-					$id = ord($cy[($y & 0xf) + ($x << 5) + ($z << 9)]);
-					if(isset(self::$randomUpdateBlocks[$id])){
-						$cl = StaticBlock::$prealloc[$id];
-						$cl::onRandomTick($this, ($cX << 4) + $x, $y, $z + ($cZ << 4));
-					}
+		$this->tickWeather();
+		foreach($this->level->chunks as $index => $chunkData){
+			if($chunkData === false or !is_array($chunkData)) continue;
+			$this->level->getXZ($index, $cX, $cZ);
+			$ch = $chunkData;
+			for($c = 0; $c <= 20; ++$c){
+				$xyz = mt_rand(0, 0xffffffff) >> 2;
+				$x = $xyz & 0xf;
+				$z = ($xyz >> 8) & 0xf;
+				$y = ($xyz >> 16) & 0x7f;
+				$cy = $ch[$y >> 4] ?? false;
+				if($cy === false or !is_string($cy)) continue;
+				$off = ($y & 0xf) + ($x << 5) + ($z << 9);
+				if(!isset($cy[$off])) continue;
+				$id = ord($cy[$off]);
+				if(isset(self::$randomUpdateBlocks[$id])){
+					$cl = StaticBlock::$prealloc[$id];
+					$cl::onRandomTick($this, ($cX << 4) + $x, $y, $z + ($cZ << 4));
 				}
 			}
 		}
@@ -896,6 +947,10 @@ class Level{
 	 * @param AxisAlignedBB $bb
 	 * @return Entity[]
 	 */
+	public function getEntities(AxisAlignedBB $bb){
+		return $this->getEntitiesInAABB($bb);
+	}
+
 	public function getEntitiesInAABB(AxisAlignedBB $bb){
 		$minChunkX = ((int)($bb->minX)) >> 4;
 		$minChunkZ = ((int)($bb->minZ)) >> 4;
@@ -926,9 +981,10 @@ class Level{
 	}
 	
 	public function setBlock(Vector3 $pos, Block $block, $update = true, $tiles = false, $direct = false){
-		if(!isset($this->level) or (($pos instanceof Position) and $pos->level !== $this) or $pos->x < 0 or $pos->y < 0 or $pos->z < 0){
+		if(!isset($this->level) or (($pos instanceof Position) and $pos->level !== $this) or $pos->y < 0 or ($pos->y > 127) or ((($pos->x < 0) or ($pos->z < 0)) and !$this->level->infinite)){
 			return false;
 		}
+		if($this->level->infinite) $direct = true;
 		$oldID = $this->level->getBlockID($pos->x, $pos->y, $pos->z);
 		$ret = $this->level->setBlock($pos->x, $pos->y, $pos->z, $block->getID(), $block->getMetadata());
 		if($ret === true){ 
@@ -1037,7 +1093,7 @@ class Level{
 			$x = (int) round($spawn->x);
 			$fy = $y = (int) round($spawn->y);
 			$z = (int) round($spawn->z);
-			if($x < 0 || $x > 255 || $z < 0 || $z > 255){
+			if(!$this->level->infinite && ($x < 0 || $x > 255 || $z < 0 || $z > 255)){
 				return new Position($x, 128, $z, $this);
 			}
 			for(; $y > 0; --$y){

@@ -27,7 +27,8 @@ abstract class ItemPickaxe extends ItemTool
 		$mat = StaticBlock::getMaterial($id);
 		if($id == OBSIDIAN || $id == GLOWING_OBSIDIAN) return $level == 3;
 		if($id == DIAMOND_BLOCK || $id == DIAMOND_ORE || $id == GOLD_BLOCK || $id == GOLD_ORE || $id == REDSTONE_ORE || $id == GLOWING_REDSTONE_ORE) return $level > 1;
-		if($id == IRON_BLOCK || $id == IRON_ORE || $id == LAPIS_BLOCK || $id == LAPIS_ORE) return $level > 0;
+		if($id == IRON_BLOCK || $id == IRON_ORE || $id == LAPIS_BLOCK || $id == LAPIS_ORE || $id == COPPER_ORE || $id == COPPER_BLOCK || $id == COPPER_BULB || $id == COPPER_BULB_LIT || $id == COPPER_GRATE) return $level > 0;
+		if($id == GLOWSTONE_ORE || $id == NETHER_QUARTZ_ORE || $id == ENDER_CHEST) return true;
 		if($mat == Material::$stone) return true;
 		return $mat == Material::$metal;
 		

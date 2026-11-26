@@ -91,9 +91,8 @@ define("IRON_DOOR", 330);
 define("REDSTONE", 331);
 define("REDSTONE_DUST", 331);
 define("SNOWBALL", 332);
-
+define("BOAT", 333);
 define("LEATHER", 334);
-
 define("BRICK", 336);
 define("CLAY", 337);
 define("SUGARCANE", 338);
@@ -103,18 +102,18 @@ define("REED", 338);
 define("PAPER", 339);
 define("BOOK", 340);
 define("SLIMEBALL", 341);
-
 define("EGG", 344);
 define("COMPASS", 345);
-
+define("FISHING_ROD", 346);
 define("CLOCK", 347);
 define("GLOWSTONE_DUST", 348);
+define("RAW_FISH", 349);
+define("COOKED_FISH", 350);
 define("DYE", 351);
 define("BONE", 352);
 define("SUGAR", 353);
 define("CAKE", 354);
 define("BED", 355);
-
 define("SHEARS", 359);
 define("MELON", 360);
 define("MELON_SLICE", 360);
@@ -126,21 +125,29 @@ define("STEAK", 364);
 define("COOKED_BEEF", 364);
 define("RAW_CHICKEN", 365);
 define("COOKED_CHICKEN", 366);
-
 define("SPAWN_EGG", 383);
-
+define("ITEM_FRAME", 389);
+define("FLOWER_POT", 390);
 define("CARROT", 391);
 define("POTATO", 392);
 define("BAKED_POTATO", 393);
-
 define("PUMPKIN_PIE", 400);
-
 define("NETHER_BRICK", 405);
 define("QUARTZ", 406);
 define("NETHER_QUARTZ", 406);
-
+define("ARMOR_STAND", 416);
+define("JUNGLE_DOOR", 428);
+define("COPPER_INGOT", 429);
+define("COPPER_DOOR", 430);
 define("CAMERA", 456);
 define("BEETROOT", 457);
 define("BEETROOT_SEEDS", 458);
 define("BEETROOT_SEED", 458);
 define("BEETROOT_SOUP", 459);
+define("SPRUCE_DOOR", 460);
+define("BIRCH_DOOR", 461);
+define("RAW_SALMON", 462);
+define("COOKED_SALMON", 463);
+define("CLOWNFISH", 464);
+define("PUFFERFISH", 465);
+define("SWEET_BERRIES", 466);

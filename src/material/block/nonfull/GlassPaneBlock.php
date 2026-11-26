@@ -65,7 +65,7 @@ class GlassPaneBlock extends TransparentBlock{
 	}
 	  
 	public static function canConnectTo($blockID) : bool{
-		return StaticBlock::getIsSolid($blockID) || $blockID == GLASS_PANE || $blockID == GLASS;
+		return StaticBlock::getIsSolid($blockID) || $blockID == GLASS_PANE || $blockID == GLASS || $blockID == STAINED_GLASS || $blockID == STAINED_GLASS_PANE || $blockID == IRON_BARS || $blockID == COPPER_FENCE;
 	}
 	
 	public function getDrops(Item $item, Player $player){

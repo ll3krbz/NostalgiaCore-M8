@@ -194,7 +194,291 @@ class BlockAPI{
 		[DYE, 11],
 		[DYE, 10],
 		[DYE, 9],
-		[DYE, 8]
+		[DYE, 8],
+		[REDSTONE, 0],
+		[GLOWSTONE_DUST, 0],
+		[COPPER_ORE, 0],
+		[COPPER_BLOCK, 0],
+		[COPPER_INGOT, 0],
+		[COPPER_GRATE, 0],
+		[COPPER_BULB, 0],
+		[COPPER_FENCE, 0],
+		[COPPER_STAIRS, 0],
+		[COPPER_SLAB, 0],
+		[COPPER_DOOR, 0],
+		[COPPER_TRAPDOOR, 0],
+		[COPPER_WALL, 0],
+		[GLOWSTONE_ORE, 0],
+		[NETHER_QUARTZ_ORE, 0],
+		[MYCELIUM, 0],
+		[GRASS_PATH, 0],
+		[SOUL_SAND, 0],
+		[SLIME_BLOCK, 0],
+		[SLIMEBALL, 0],
+		[ENDER_CHEST, 0],
+		[JUKEBOX, 0],
+		[LEVER, 0],
+		[REDSTONE_LAMP, 0],
+		[DAYLIGHT_DETECTOR, 0],
+		[ACTIVATOR_RAIL, 0],
+		[STONE_BUTTON, 0],
+		[WOOD_BUTTON, 0],
+		[SPRUCE_BUTTON, 0],
+		[BIRCH_BUTTON, 0],
+		[JUNGLE_BUTTON, 0],
+		[COBBLE_BUTTON, 0],
+		[GOLD_BUTTON, 0],
+		[IRON_BUTTON, 0],
+		[STONE_PRESSURE_PLATE, 0],
+		[WOODEN_PRESSURE_PLATE, 0],
+		[SPRUCE_PRESSURE_PLATE, 0],
+		[BIRCH_PRESSURE_PLATE, 0],
+		[JUNGLE_PRESSURE_PLATE, 0],
+		[COBBLE_PRESSURE_PLATE, 0],
+		[GOLD_PRESSURE_PLATE, 0],
+		[IRON_PRESSURE_PLATE, 0],
+		[SPRUCE_DOOR, 0],
+		[BIRCH_DOOR, 0],
+		[JUNGLE_DOOR, 0],
+		[IRON_DOOR, 0],
+		[SPRUCE_TRAPDOOR, 0],
+		[BIRCH_TRAPDOOR, 0],
+		[JUNGLE_TRAPDOOR, 0],
+		[IRON_TRAPDOOR, 0],
+		[SPRUCE_FENCE, 0],
+		[BIRCH_FENCE, 0],
+		[JUNGLE_FENCE, 0],
+		[OAK_WALL, 0],
+		[SPRUCE_WALL, 0],
+		[BIRCH_WALL, 0],
+		[JUNGLE_WALL, 0],
+		[BRICK_WALL, 0],
+		[QUARTZ_WALL, 0],
+		[CHISELED_QUARTZ_WALL, 0],
+		[IRON_WALL, 0],
+		[SANDSTONE_WALL, 0],
+		[STONE_BRICK_WALL, 0],
+		[MOSSY_STONE_BRICK_WALL, 0],
+		[CRACKED_STONE_BRICK_WALL, 0],
+		[PURE_STONE_WALL, 0],
+		[DIRT_SLAB, 0],
+		[GRASS_SLAB, 0],
+		[SOUL_SAND_SLAB, 0],
+		[GLOWSTONE_SLAB, 0],
+		[REDSTONE_LAMP_SLAB, 0],
+		[SAND_SLAB, 0],
+		[GRAVEL_SLAB, 0],
+		[ROCK_SLAB, 0],
+		[BROWN_MUSHROOM_BLOCK, 14],
+		[RED_MUSHROOM_BLOCK, 14],
+		[VINE, 0],
+		[WATER_LILY, 0],
+		[SEAGRASS, 0],
+		[SWEET_BERRIES, 0],
+		[DOUBLE_PLANT, 0],
+		[DOUBLE_PLANT, 1],
+		[DOUBLE_PLANT, 2],
+		[DOUBLE_PLANT, 3],
+		[DOUBLE_PLANT, 4],
+		[DOUBLE_PLANT, 5],
+		[FLOWER_PAEONIA, 0],
+		[FLOWER_DAISY, 0],
+		[FLOWER_HOUSTONIA, 0],
+		[FLOWER_ORCHID, 0],
+		[FLOWER_ALLIUM, 0],
+		[FLOWER_ROSE, 0],
+		[FLOWER_POT, 0],
+		[ITEM_FRAME, 0],
+		[ARMOR_STAND, 0],
+		[SADDLE, 0],
+		[FISHING_ROD, 0],
+		[BOAT, 0],
+		[BOAT, 1],
+		[BOAT, 2],
+		[BOAT, 3],
+		[RAW_FISH, 0],
+		[COOKED_FISH, 0],
+		[RAW_SALMON, 0],
+		[COOKED_SALMON, 0],
+		[CLOWNFISH, 0],
+		[PUFFERFISH, 0],
+		[BED, 1],
+		[BED, 2],
+		[BED, 3],
+		[BED, 4],
+		[BED, 5],
+		[BED, 6],
+		[BED, 7],
+		[BED, 8],
+		[BED, 9],
+		[BED, 10],
+		[BED, 11],
+		[BED, 12],
+		[BED, 13],
+		[BED, 14],
+		[BED, 15],
+		[STAINED_GLASS, 0],
+		[STAINED_GLASS, 1],
+		[STAINED_GLASS, 2],
+		[STAINED_GLASS, 3],
+		[STAINED_GLASS, 4],
+		[STAINED_GLASS, 5],
+		[STAINED_GLASS, 6],
+		[STAINED_GLASS, 7],
+		[STAINED_GLASS, 8],
+		[STAINED_GLASS, 9],
+		[STAINED_GLASS, 10],
+		[STAINED_GLASS, 11],
+		[STAINED_GLASS, 12],
+		[STAINED_GLASS, 13],
+		[STAINED_GLASS, 14],
+		[STAINED_GLASS, 15],
+		[STAINED_GLASS_PANE, 0],
+		[STAINED_GLASS_PANE, 1],
+		[STAINED_GLASS_PANE, 2],
+		[STAINED_GLASS_PANE, 3],
+		[STAINED_GLASS_PANE, 4],
+		[STAINED_GLASS_PANE, 5],
+		[STAINED_GLASS_PANE, 6],
+		[STAINED_GLASS_PANE, 7],
+		[STAINED_GLASS_PANE, 8],
+		[STAINED_GLASS_PANE, 9],
+		[STAINED_GLASS_PANE, 10],
+		[STAINED_GLASS_PANE, 11],
+		[STAINED_GLASS_PANE, 12],
+		[STAINED_GLASS_PANE, 13],
+		[STAINED_GLASS_PANE, 14],
+		[STAINED_GLASS_PANE, 15],
+		[HEAD_STEVE, 0],
+		[HEAD_CREEPER, 0],
+		[HEAD_ZOMBIE, 0],
+		[HEAD_SKELETON, 0],
+		[HEAD_SPIDER, 0],
+		[HEAD_PIGZOMBIE, 0],
+		[HEAD_SLIME, 0],
+		[HEAD_COW, 0],
+		[HEAD_PIG, 0],
+		[HEAD_SHEEP, 0],
+		[HEAD_CHICKEN, 0],
+		[HEAD_VILLAGER, 0],
+		[HEAD_OCELOT, 0],
+		[HEAD_POLARBEAR, 0],
+		[HEAD_TURTLE, 0],
+		[HEAD_GIANT, 0],
+		[HEAD_WOLF, 0],
+		[HEAD_FOX, 0],
+		[SPAWN_EGG, MOB_WOLF],
+		[SPAWN_EGG, MOB_VILLAGER],
+		[SPAWN_EGG, MOB_SQUID],
+		[SPAWN_EGG, MOB_SNOWMAN],
+		[SPAWN_EGG, MOB_OCELOT],
+		[SPAWN_EGG, MOB_POLAR_BEAR],
+		[SPAWN_EGG, MOB_COD],
+		[SPAWN_EGG, MOB_SALMON],
+		[SPAWN_EGG, MOB_PUFFERFISH],
+		[SPAWN_EGG, MOB_TROPICAL_FISH],
+		[SPAWN_EGG, MOB_ZOMBIE],
+		[SPAWN_EGG, MOB_CREEPER],
+		[SPAWN_EGG, MOB_SKELETON],
+		[SPAWN_EGG, MOB_SPIDER],
+		[SPAWN_EGG, MOB_PIGMAN],
+		[SPAWN_EGG, MOB_SLIME],
+		[SPAWN_EGG, MOB_FOX],
+		[SPAWN_EGG, MOB_TURTLE],
+		[SPAWN_EGG, MOB_FROG],
+		[SPAWN_EGG, MOB_ZOMBIE_VILLAGER],
+		[SPAWN_EGG, MOB_GIANT],
+		[SPAWN_EGG, MOB_VILLAGER_ALT],
+		[BROWN_MUSHROOM_BLOCK, 0],
+		[RED_MUSHROOM_BLOCK, 0],
+		[GLOWING_OBSIDIAN, 0],
+		[NETHER_REACTOR, 1],
+		[NETHER_REACTOR, 2],
+		[INFO_UPDATE, 0],
+		[INFO_UPDATE2, 0],
+		[WATER, 0],
+		[LAVA, 0],
+		[FIRE, 0],
+		[CAMERA, 0],
+		[NETHER_QUARTZ, 0],
+		[WOODEN_SWORD, 0],
+		[STONE_SWORD, 0],
+		[GOLD_SWORD, 0],
+		[DIAMOND_SWORD, 0],
+		[ARROW, 0],
+		[WOODEN_SHOVEL, 0],
+		[STONE_SHOVEL, 0],
+		[IRON_SHOVEL, 0],
+		[GOLD_SHOVEL, 0],
+		[DIAMOND_SHOVEL, 0],
+		[WOODEN_PICKAXE, 0],
+		[STONE_PICKAXE, 0],
+		[IRON_PICKAXE, 0],
+		[GOLD_PICKAXE, 0],
+		[DIAMOND_PICKAXE, 0],
+		[WOODEN_AXE, 0],
+		[STONE_AXE, 0],
+		[IRON_AXE, 0],
+		[GOLD_AXE, 0],
+		[DIAMOND_AXE, 0],
+		[WOODEN_HOE, 0],
+		[STONE_HOE, 0],
+		[GOLD_HOE, 0],
+		[DIAMOND_HOE, 0],
+		[BUCKET, 1],
+		[LEATHER_CAP, 0],
+		[LEATHER_TUNIC, 0],
+		[LEATHER_PANTS, 0],
+		[LEATHER_BOOTS, 0],
+		[CHAIN_HELMET, 0],
+		[CHAIN_CHESTPLATE, 0],
+		[CHAIN_LEGGINGS, 0],
+		[CHAIN_BOOTS, 0],
+		[IRON_HELMET, 0],
+		[IRON_CHESTPLATE, 0],
+		[IRON_LEGGINGS, 0],
+		[IRON_BOOTS, 0],
+		[GOLD_HELMET, 0],
+		[GOLD_CHESTPLATE, 0],
+		[GOLD_LEGGINGS, 0],
+		[GOLD_BOOTS, 0],
+		[DIAMOND_HELMET, 0],
+		[DIAMOND_CHESTPLATE, 0],
+		[DIAMOND_LEGGINGS, 0],
+		[DIAMOND_BOOTS, 0],
+		[COAL, 0],
+		[COAL, 1],
+		[IRON_INGOT, 0],
+		[GOLD_INGOT, 0],
+		[DIAMOND, 0],
+		[STICK, 0],
+		[FLINT, 0],
+		[CLAY, 0],
+		[BRICK, 0],
+		[NETHER_BRICK, 0],
+		[LEATHER, 0],
+		[FEATHER, 0],
+		[STRING, 0],
+		[BONE, 0],
+		[GUNPOWDER, 0],
+		[PAPER, 0],
+		[BOOK, 0],
+		[SNOWBALL, 0],
+		[SUGAR, 0],
+		[APPLE, 0],
+		[BAKED_POTATO, 0],
+		[BEETROOT, 0],
+		[BREAD, 0],
+		[PUMPKIN_PIE, 0],
+		[BOWL, 0],
+		[MUSHROOM_STEW, 0],
+		[BEETROOT_SOUP, 0],
+		[RAW_PORKCHOP, 0],
+		[COOKED_PORKCHOP, 0],
+		[RAW_BEEF, 0],
+		[STEAK, 0],
+		[RAW_CHICKEN, 0],
+		[COOKED_CHICKEN, 0],
 
 	];
 	private $server;
@@ -298,8 +582,13 @@ class BlockAPI{
 						$coords[$i] = round($coord, 0);
 					}
 					elseif(is_numeric($args[$i])){
-						if($args[$i] >= 0 and $args[$i] <= ($i === 1 ? 127 : 255)){
-							$coords[$i] = $args[$i];
+						$val = (int) $args[$i];
+						if($i === 1){
+							if($val >= 0 and $val <= 127){
+								$coords[$i] = $val;
+							}
+						}elseif($level->level->infinite || ($val >= 0 and $val <= 255)){
+							$coords[$i] = $val;
 						}
 					}
 				}
@@ -509,11 +798,14 @@ class BlockAPI{
 			}
 		}
 		
-		StaticBlock::getBlock($target->getID())::interact($target->level, $target->x, $target->y, $target->z, $player);
+		$sneakingWithItem = ($player->entity instanceof Entity && $player->entity->crouched === true && $item->getID() !== AIR);
+		if(!$sneakingWithItem){
+			StaticBlock::getBlock($target->getID())::interact($target->level, $target->x, $target->y, $target->z, $player);
 
-		if($target->isActivable === true){
-			if($this->server->api->dhandle("player.block.activate", ["player" => $player, "block" => $block, "target" => $target, "item" => $item]) !== false and $target->onActivate($item, $player) === true){
-				return false;
+			if($target->isActivable === true){
+				if($this->server->api->dhandle("player.block.activate", ["player" => $player, "block" => $block, "target" => $target, "item" => $item]) !== false and $target->onActivate($item, $player) === true){
+					return false;
+				}
 			}
 		}
 
@@ -541,17 +833,17 @@ class BlockAPI{
 			return $this->cancelAction($block, $player, false);
 		}
 
-		if(!($block->isReplaceable === true or ($hand->getID() === SLAB and $block->getID() === SLAB))){
+		$isSlabMatch = ($hand->getID() === $block->getID() && ($hand->getID() === SLAB || $hand->getID() === WOOD_SLAB || $hand->getID() === COPPER_SLAB || $hand instanceof CustomHalfSlabBlock));
+		if(!($block->isReplaceable === true or $isSlabMatch)){
 			return $this->cancelAction($block, $player);
 		}
 
 		if($target->isReplaceable === true){
 			$block = $target;
 			$hand->position($block);
-			//$face = -1;
 		}
 		
-		if($hand->isSolid === true && ($hand->getID() != BED_BLOCK && $hand->getID() != CARPET)){
+		if($hand->isSolid === true && (!BedBlock::isBedID($hand->getID()) && $hand->getID() != CARPET)){
 			foreach($block->level->players as $pl){
 				$aabbs = $hand->getCollisionBoundingBoxes($block->level, $block->x, $block->y, $block->z, $pl->entity);
 				foreach($aabbs as $aabb){
@@ -573,6 +865,25 @@ class BlockAPI{
 		if($hand->getID() === SIGN_POST or $hand->getID() === WALL_SIGN){
 			$t = $this->server->api->tile->addSign($player->level, $block->x, $block->y, $block->z);
 			$t->data["creator"] = $player->username;
+		}
+		if($hand instanceof MobHeadBlock){
+			static $headTypes = [
+				HEAD_STEVE => 0, HEAD_CREEPER => 1, HEAD_ZOMBIE => 2, HEAD_SKELETON => 3,
+				HEAD_SPIDER => 4, HEAD_PIGZOMBIE => 5, HEAD_SLIME => 6, HEAD_COW => 7,
+				HEAD_PIG => 8, HEAD_SHEEP => 9, HEAD_CHICKEN => 10, HEAD_VILLAGER => 11,
+				HEAD_OCELOT => 12, HEAD_POLARBEAR => 13, HEAD_TURTLE => 14, HEAD_GIANT => 15,
+				HEAD_WOLF => 16, HEAD_FOX => 17,
+			];
+			$skullType = $headTypes[$hand->getID()] ?? 0;
+			$rot = ($hand->meta & 0x0F);
+			$this->server->api->tile->add($player->level, TILE_MOB_HEAD, $block->x, $block->y, $block->z, [
+				"id" => "Skull",
+				"x" => $block->x,
+				"y" => $block->y,
+				"z" => $block->z,
+				"Rot" => $rot,
+				"SkullType" => $skullType,
+			]);
 		}
 
 		$player->consumeSingleItem();

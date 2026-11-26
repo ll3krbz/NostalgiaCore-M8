@@ -34,7 +34,7 @@ class SpruceFeature extends Feature
 		if($z2){
 			$blockID = $level->level->getBlockID($x, $y - 1, $z);
 			if(($blockID == GRASS || $blockID == DIRT) && $y < (128 - $nextInt) - 1){
-				$level->level->setBlock($x, $y - 1, $z, DIRT);
+				$level->level->setBlockRawFast($x, $y - 1, $z, DIRT, 0);
 				$nextInt4 = $rand->nextInt(2);
 				$i6 = 1;
 				$i7 = 0;
@@ -44,8 +44,11 @@ class SpruceFeature extends Feature
 						$i11 = $i10 - $x;
 						for($i12 = $z - $nextInt4; $i12 <= $z + $nextInt4; ++$i12){
 							$i13 = $i12 - $z;
-							if((abs($i11) != $nextInt4 || abs($i13) != $nextInt4 || $nextInt4 <= 0)/* && !Block.FULL_OPAQUE[world.getBlockIDAt(i10, i9, i12)]TODO opaque*/) {
-								$level->level->setBlock($i10, $i9, $i12, LEAVES, 1);
+							if(abs($i11) != $nextInt4 || abs($i13) != $nextInt4 || $nextInt4 <= 0){
+								$cur = $level->level->getBlockID($i10, $i9, $i12);
+								if($cur === AIR || $cur === LEAVES || $cur === VINE || $cur === SNOW_LAYER || $cur === TALL_GRASS){
+									$level->level->setBlockRawFast($i10, $i9, $i12, LEAVES, 1);
+								}
 							}
 						}
 					}
@@ -63,8 +66,8 @@ class SpruceFeature extends Feature
 				$nextInt5 = $rand->nextInt(3);
 				for($i14 = 0; $i14 < $nextInt - $nextInt5; ++$i14){
 					$blockID = $level->level->getBlockID($x, $y + $i14, $z);
-					if($blockID == 0 || $blockID == LEAVES){
-						$level->level->setBlock($x, $y + $i14, $z, WOOD, 1);
+					if($blockID == 0 || $blockID == LEAVES || $blockID == SNOW_LAYER || $blockID == TALL_GRASS){
+						$level->level->setBlockRawFast($x, $y + $i14, $z, WOOD, 1);
 					}
 				}
 				return true;
