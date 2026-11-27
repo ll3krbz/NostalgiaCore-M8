@@ -136,7 +136,7 @@ class CopperSlabBlock extends TransparentBlock{
 	public static $blockID;
 	public function __construct($meta = 0){
 		parent::__construct(COPPER_SLAB, $meta, "Copper Slab");
-		$this->isFullBlock = (($this->meta & 0x08) === 0x08);
+		$this->isFullBlock = false;
 		$this->hardness = 30;
 		$this->breakTime = 3;
 		$this->material = Material::$metal;
@@ -148,78 +148,7 @@ class CopperSlabBlock extends TransparentBlock{
 		return SlabBlock::getCollisionBoundingBoxes($level, $x, $y, $z, $entity);
 	}
 	public function place(Item $item, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
-		$this->meta &= 0x07;
-		if($face >= 2 && defined("MIXED_SLAB")){
-			$isMiddle = ($face == 2 || $face == 3) ? ($fx >= 0.25 && $fx <= 0.75) : ($fz >= 0.25 && $fz <= 0.75);
-			if(!$isMiddle){
-				$mode = ($face == 2 || $face == 3) ? 2 : 1;
-				$bottomId = 0; $bottomAux = 0; $topId = 0; $topAux = 0;
-				if($face == 2 || $face == 3){
-					if($fx < 0.5){ $bottomId = COPPER_SLAB; $bottomAux = $this->meta & 0x07; }
-					else { $topId = COPPER_SLAB; $topAux = $this->meta & 0x07; }
-				}else{
-					if($fz < 0.5){ $bottomId = COPPER_SLAB; $bottomAux = $this->meta & 0x07; }
-					else { $topId = COPPER_SLAB; $topAux = $this->meta & 0x07; }
-				}
-				if($block->getID() === MIXED_SLAB){
-					$tile = ServerAPI::request()->api->tile->get($block);
-					if($tile instanceof Tile && $tile->class === TILE_MIXED_SLAB){
-						$tmode = (int)($tile->data["Mode"] ?? 0);
-						if($tmode === $mode){
-							$hasBottom = (int)($tile->data["BottomTileId"] ?? 0) > 0;
-							$hasTop = (int)($tile->data["TopTileId"] ?? 0) > 0;
-							if($hasBottom xor $hasTop){
-								if(!$hasBottom){ $tile->data["BottomTileId"] = COPPER_SLAB; $tile->data["BottomAux"] = $this->meta & 0x07; }
-								else { $tile->data["TopTileId"] = COPPER_SLAB; $tile->data["TopAux"] = $this->meta & 0x07; }
-								ServerAPI::request()->api->tile->spawnToAll($tile);
-								return true;
-							}
-						}
-					}
-				}
-				if($block->getID() === AIR || $block->isReplaceable){
-					$this->level->setBlock($block, BlockAPI::get(MIXED_SLAB, 0), true, false, true);
-					ServerAPI::request()->api->tile->add($this->level, TILE_MIXED_SLAB, $block->x, $block->y, $block->z, [
-						"id" => TILE_MIXED_SLAB,
-						"x" => $block->x, "y" => $block->y, "z" => $block->z,
-						"Mode" => $mode,
-						"BottomTileId" => $bottomId, "BottomAux" => $bottomAux,
-						"TopTileId" => $topId, "TopAux" => $topAux,
-					]);
-					return true;
-				}
-			}
-		}
-		if($face === 0){
-			if($target->getID() === COPPER_SLAB and ($target->getMetadata() & 0x08) === 0x08){
-				$this->level->setBlock($target, BlockAPI::get(DOUBLE_COPPER_SLAB, $this->meta), true, false, true);
-				return true;
-			}elseif($block->getID() === COPPER_SLAB){
-				$this->level->setBlock($block, BlockAPI::get(DOUBLE_COPPER_SLAB, $this->meta), true, false, true);
-				return true;
-			}
-			$this->meta |= 0x08;
-		}elseif($face === 1){
-			if($target->getID() === COPPER_SLAB and ($target->getMetadata() & 0x08) === 0){
-				$this->level->setBlock($target, BlockAPI::get(DOUBLE_COPPER_SLAB, $this->meta), true, false, true);
-				return true;
-			}elseif($block->getID() === COPPER_SLAB){
-				$this->level->setBlock($block, BlockAPI::get(DOUBLE_COPPER_SLAB, $this->meta), true, false, true);
-				return true;
-			}
-		}elseif(!$player->entity->inBlock($block)){
-			if($block->getID() === COPPER_SLAB){
-				$this->level->setBlock($block, BlockAPI::get(DOUBLE_COPPER_SLAB, $this->meta), true, false, true);
-				return true;
-			}
-			if($fy > 0.5){
-				$this->meta |= 0x08;
-			}
-		}else{
-			return false;
-		}
-		$this->level->setBlock($block, $this, true, false, true);
-		return true;
+		return SlabBlock::placeHalfSlab($this, $item, $player, $block, $target, $face, $fx, $fy, $fz);
 	}
 	public function getDrops(Item $item, Player $player){
 		if($item->getPickaxeLevel() >= 1){

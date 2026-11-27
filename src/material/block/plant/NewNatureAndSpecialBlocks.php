@@ -334,6 +334,34 @@ class SeagrassBlock extends FlowableBlock{
 		}
 		return false;
 	}
+	public static function canSurviveAt(Level $level, $x, $y, $z){
+		if($y <= 0 || $y >= 128) return false;
+		$meta = $level->level->getBlockDamage($x, $y, $z);
+		$below = $level->level->getBlockID($x, $y - 1, $z);
+		if($meta === 2){
+			return $below === SEAGRASS && $level->level->getBlockDamage($x, $y - 1, $z) === 1;
+		}
+		if($meta === 1 && ($level->level->getBlockID($x, $y + 1, $z) !== SEAGRASS || $level->level->getBlockDamage($x, $y + 1, $z) !== 2)){
+			return false;
+		}
+		if($below === AIR || $below === SEAGRASS) return false;
+		return $below === DIRT || $below === GRASS || $below === SAND || $below === GRAVEL || $below === CLAY_BLOCK || $below === STONE || StaticBlock::getIsSolid($below);
+	}
+	public static function neighborChanged(Level $level, $x, $y, $z, $nX, $nY, $nZ, $oldID){
+		if(!self::canSurviveAt($level, $x, $y, $z)){
+			$level->fastSetBlockUpdate($x, $y, $z, STILL_WATER, 0, true);
+		}
+	}
+	public function onBreak(Item $item, Player $player){
+		$meta = $this->getMetadata();
+		$this->level->setBlock($this, BlockAPI::get(STILL_WATER, 0), true, false, true);
+		if($meta === 1 && $this->y < 127 && $this->level->level->getBlockID($this->x, $this->y + 1, $this->z) === SEAGRASS){
+			$this->level->setBlock(new Position($this->x, $this->y + 1, $this->z, $this->level), BlockAPI::get(STILL_WATER, 0), true, false, true);
+		}elseif($meta === 2 && $this->y > 0 && $this->level->level->getBlockID($this->x, $this->y - 1, $this->z) === SEAGRASS){
+			$this->level->setBlock(new Position($this->x, $this->y - 1, $this->z, $this->level), BlockAPI::get(STILL_WATER, 0), true, false, true);
+		}
+		return true;
+	}
 	public function getDrops(Item $item, Player $player){
 		if($item->isShears()){
 			return [[SEAGRASS, 0, 1]];

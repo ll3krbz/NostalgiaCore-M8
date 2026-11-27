@@ -11,9 +11,9 @@ class EntityDataPacket extends RakNetDataPacket{
 	}
 	
 	public function decode(){
-		$this->x = $this->getShort();
+		$this->x = $this->getShort(true);
 		$this->y = $this->getByte();
-		$this->z = $this->getShort();
+		$this->z = $this->getShort(true);
 		$this->namedtag = $this->get(true);
 	}
 	

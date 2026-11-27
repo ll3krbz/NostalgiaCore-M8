@@ -14,6 +14,13 @@ class SnowLayerBlock extends FlowableBlock{
 	public static function getAABB(Level $level, $x, $y, $z){
 		return null;
 	}
+	public static function getCollisionBoundingBoxes(Level $level, $x, $y, $z, Entity $entity){
+		[$id, $meta] = $level->level->getBlock($x, $y - 1, $z);
+		if(($id === SLAB || $id === WOOD_SLAB || $id === COPPER_SLAB) && ($meta & 0x08) === 0){
+			return [new AxisAlignedBB($x, $y - 0.5, $z, $x + 1, $y - 0.375, $z + 1)];
+		}
+		return [new AxisAlignedBB($x, $y, $z, $x + 1, $y + 0.125, $z + 1)];
+	}
 	public function place(Item $item, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
 		$down = $this->getSide(0);
 		if($down instanceof SolidBlock){

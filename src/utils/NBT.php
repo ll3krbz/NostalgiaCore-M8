@@ -48,30 +48,42 @@ class NBT{
 			$name = $this->readTAG_STRING_maxlen(2);
 			if($name != "") return false;
 			$value = [];
-			for($n = 0; $n < 8; ++$n){
+			for($n = 0; $n < 16 && !$this->feof(); ++$n){
 				$tag = ord($this->read(1));
 				if($tag == self::TAG_END){
 					break;
-				}else if($tag == self::TAG_INT){
-					$name = $this->readTAG_STRING_maxlen(1);
-					if($name != "x" && $name != "y" && $name != "z") return false;
-					$value[$name] = $this->readTAG_INT();
-				}else if($tag == self::TAG_STRING){
-					$name = $this->readTAG_STRING_maxlen(5);
+				}elseif($tag == self::TAG_INT){
+					$name = $this->readTAG_STRING_maxlen(16);
+					if($name === "x" || $name === "y" || $name === "z"){
+						$value[$name] = $this->readTAG_INT();
+					}else{
+						$this->readTAG_INT();
+					}
+				}elseif($tag == self::TAG_BYTE){
+					$name = $this->readTAG_STRING_maxlen(16);
+					$b = $this->readTAG_BYTE();
+					if($name === "TextColor"){
+						$value["TextColor"] = $b & 0x0f;
+					}
+				}elseif($tag == self::TAG_STRING){
+					$name = $this->readTAG_STRING_maxlen(16);
 					if($name == "id"){
-						$s = $this->readTAG_STRING_maxlen(4);
+						$s = $this->readTAG_STRING_maxlen(16);
 						if($s != "Sign") return false;
 						$value[$name] = $s;
-					}else if($name == "Text1" || $name == "Text2" || $name == "Text3" || $name == "Text4"){
-						$value[$name] = $this->readTAG_STRING_maxlen(15*4); //mcpe 0.8.1 supports unicode, so the max char size 4 bytes
+					}elseif($name == "Text1" || $name == "Text2" || $name == "Text3" || $name == "Text4"){
+						$value[$name] = $this->readTAG_STRING_maxlen(15 * 4);
 					}else{
-						return false;
+						$this->readTAG_STRING();
 					}
 				}else{
 					return false;
 				}
 			}
-			if(count($value) != 8) return false;
+			if(!isset($value["id"]) || $value["id"] !== "Sign") return false;
+			for($i = 1; $i <= 4; ++$i){
+				if(!isset($value["Text" . $i])) $value["Text" . $i] = "";
+			}
 			return $value;
 		}else{
 			return false;
@@ -239,7 +251,8 @@ class NBT{
 	}
 
 	public function writeTAG_BYTE_ARRAY($v){
-		$this->binary .= $this->writeTAG_INT(strlen($v)) . $v;
+		$this->writeTAG_INT(strlen($v));
+		$this->binary .= $v;
 	}
 
 	public function writeTAG_INT($v){
@@ -247,7 +260,8 @@ class NBT{
 	}
 
 	public function writeTAG_STRING($v){
-		$this->binary .= $this->writeTAG_SHORT(strlen($v)) . $v;
+		$this->writeTAG_SHORT(strlen($v));
+		$this->binary .= $v;
 	}
 
 	public function writeTAG_SHORT($v){

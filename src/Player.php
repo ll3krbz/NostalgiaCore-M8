@@ -927,6 +927,12 @@ class Player{
 				$Yndex |= 1 << $iY;
 			}
 		}
+		if($Yndex === 0){
+			for($iY = 0; $iY < 8; ++$iY){
+				$this->chunksLoaded["$X:$iY:$Z"] = true;
+			}
+			$Yndex = 0xFF;
+		}
 		$minX = ($X << 4);
 		$maxX = (($X << 4) + 15);
 		$minZ = ($Z << 4);
@@ -2517,6 +2523,7 @@ class Player{
 						$naPk->z = 0;
 						$naPk->data = 1;
 						$this->dataPacketAlwaysRecover($naPk);
+						$this->orderChunks();
 						$this->server->schedule(50, [$this, "orderChunks"], []);
 						$this->blocked = false;
 
@@ -3290,6 +3297,11 @@ class Player{
 						return;
 					}
 					
+					if($packet->slot >= 0 and $packet->slot < PLAYER_SURVIVAL_SLOTS){
+						$this->inventory[$packet->slot] = BlockAPI::getItem($packet->item->getID(), $packet->item->getMetadata(), $packet->item->count);
+						break;
+					}
+					
 					$slot = $this->getSlot($packet->slot);
 					$citem = $packet->item;
 					
@@ -3459,17 +3471,23 @@ class Player{
 				$this->craftingItems = [];
 				$this->toCraft = [];
 				$this->craftingType = CraftingRecipes::TYPE_INVENTORY;
-				$t = $this->server->api->tile->get(new Position($packet->x, $packet->y, $packet->z, $this->level));
+				$nbt = new NBT();
+				$d = $nbt->loadSignNBT($packet->namedtag);
+				$sx = (is_array($d) && isset($d["x"])) ? (int)$d["x"] : $packet->x;
+				$sy = (is_array($d) && isset($d["y"])) ? (int)$d["y"] : $packet->y;
+				$sz = (is_array($d) && isset($d["z"])) ? (int)$d["z"] : $packet->z;
+				$t = $this->server->api->tile->get(new Position($sx, $sy, $sz, $this->level));
+				if(!($t instanceof Tile)){
+					$t = $this->server->api->tile->get(new Position($packet->x, $packet->y, $packet->z, $this->level));
+				}
 				if(($t instanceof Tile) and $t->class === TILE_SIGN){
-					if($t->data["creator"] !== $this->username){
+					if(isset($t->data["creator"]) and $t->data["creator"] !== $this->username){
 						$t->spawn($this);
 					}else{
-						$nbt = new NBT();
-						$d = $nbt->loadSignNBT($packet->namedtag);
 						if($d === false){
 							$t->spawn($this);
 						}else{
-							$t->setText($d["Text1"], $d["Text2"], $d["Text3"], $d["Text4"]);
+							$t->setText($d["Text1"], $d["Text2"], $d["Text3"], $d["Text4"], $d["TextColor"] ?? null);
 						}
 					}
 				}
@@ -3595,6 +3613,9 @@ class Player{
 		$cc = CraftingRecipes::canCraft($results, $ingridients, $this->craftingType);
 		if(!is_array($cc)){
 			if(!$cc){
+				if($this->applyPlainInventoryMove($results, $ingridients)){
+					return true;
+				}
 				$this->toCraft = [];
 				$this->craftingItems = [];
 				return false;
@@ -3689,6 +3710,58 @@ class Player{
 		$this->craftingItems = [];
 	}
 	
+	private function applyPlainInventoryMove(array $results, array $ingridients){
+		$outCount = 0; $inCount = 0;
+		foreach($results as $r){ $outCount += (int)$r[2]; }
+		foreach($ingridients as $r){ $inCount += (int)$r[2]; }
+		if($outCount <= 0 || $inCount <= 0 || $outCount !== $inCount) return false;
+
+		foreach($this->craftingItems as $idx => $slotz){
+			$id = $idx >> 16; $meta = $idx & 0xffff;
+			foreach($slotz as $slot => $count){
+				$slot = (int)$slot; $count = (int)$count;
+				if($slot < 0 || $slot > 35) return false;
+				$slt = $this->getSlot($slot);
+				if($slt->getID() !== $id || $slt->getMetadata() !== $meta || $slt->count < $count) return false;
+			}
+		}
+		foreach($this->toCraft as $idx => $slotz){
+			$id = $idx >> 16; $meta = $idx & 0xffff;
+			foreach($slotz as $slot => $count){
+				$slot = (int)$slot; $count = (int)$count;
+				if($slot < 0 || $slot > 35) return false;
+				$slt = $this->getSlot($slot);
+				$max = BlockAPI::getItem($id, $meta, 1)->getMaxStackSize();
+				$have = ($slt->getID() === $id && $slt->getMetadata() === $meta) ? $slt->count : (($slt->getID() === AIR) ? 0 : -1);
+				if($have < 0 || $have + $count > $max) return false;
+			}
+		}
+
+		foreach($this->craftingItems as $idx => $slotz){
+			$id = $idx >> 16; $meta = $idx & 0xffff;
+			foreach($slotz as $slot => $count){
+				$slt = $this->getSlot($slot);
+				$slt->count -= (int)$count;
+				if($slt->count <= 0) $this->setSlot($slot, BlockAPI::getItem(AIR, 0, 0), false, addexpected: false);
+			}
+		}
+		foreach($this->toCraft as $idx => $slotz){
+			$id = $idx >> 16; $meta = $idx & 0xffff;
+			foreach($slotz as $slot => $count){
+				$slt = $this->getSlot($slot);
+				if($slt->getID() === $id && $slt->getMetadata() === $meta){
+					$slt->count += (int)$count;
+				}else{
+					$this->setSlot($slot, BlockAPI::getItem($id, $meta, (int)$count), false, addexpected: false);
+				}
+			}
+		}
+		$this->toCraft = [];
+		$this->craftingItems = [];
+		$this->sendInventory();
+		return true;
+	}
+
 	public function addCraftingResult($slot, $id, $meta, $count){
 		$id &= 0xffff;
 		$meta &= 0xffff;

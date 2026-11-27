@@ -10,7 +10,7 @@ abstract class CustomHalfSlabBlock extends TransparentBlock{
 		$this->doubleBlockID = $doubleBlockID;
 		$this->dropItemID = $id;
 		$this->requiresPickaxe = $requiresPickaxe;
-		$this->isFullBlock = (($this->meta & 0x08) === 0x08);
+		$this->isFullBlock = false;
 		$this->hardness = $hardness;
 		$this->breakTime = $breakTime;
 		$this->material = $material ?? Material::$dirt;
@@ -25,81 +25,7 @@ abstract class CustomHalfSlabBlock extends TransparentBlock{
 	}
 
 	public function place(Item $item, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
-		$this->meta &= 0x07;
-		if($face >= 2 && defined("MIXED_SLAB")){
-			$isMiddle = ($face == 2 || $face == 3) ? ($fx >= 0.25 && $fx <= 0.75) : ($fz >= 0.25 && $fz <= 0.75);
-			if(!$isMiddle){
-				$tx = $block->x; $ty = $block->y; $tz = $block->z;
-				if($block->getID() !== AIR && $block->getID() !== $this->id && $block->getID() !== MIXED_SLAB){
-				}
-				$mode = ($face == 2 || $face == 3) ? 2 : 1;
-				$bottomId = 0; $bottomAux = 0; $topId = 0; $topAux = 0;
-				if($face == 2 || $face == 3){
-					if($fx < 0.5){ $bottomId = $this->id; $bottomAux = $this->meta & 0x07; }
-					else { $topId = $this->id; $topAux = $this->meta & 0x07; }
-				}else{
-					if($fz < 0.5){ $bottomId = $this->id; $bottomAux = $this->meta & 0x07; }
-					else { $topId = $this->id; $topAux = $this->meta & 0x07; }
-				}
-				if($block->getID() === MIXED_SLAB){
-					$tile = ServerAPI::request()->api->tile->get($block);
-					if($tile instanceof Tile && $tile->class === TILE_MIXED_SLAB){
-						$tmode = (int)($tile->data["Mode"] ?? 0);
-						if($tmode === $mode){
-							$hasBottom = (int)($tile->data["BottomTileId"] ?? 0) > 0;
-							$hasTop = (int)($tile->data["TopTileId"] ?? 0) > 0;
-							if($hasBottom xor $hasTop){
-								if(!$hasBottom){ $tile->data["BottomTileId"] = $this->id; $tile->data["BottomAux"] = $this->meta & 0x07; }
-								else { $tile->data["TopTileId"] = $this->id; $tile->data["TopAux"] = $this->meta & 0x07; }
-								ServerAPI::request()->api->tile->spawnToAll($tile);
-								return true;
-							}
-						}
-					}
-				}
-				if($block->getID() === AIR || $block->isReplaceable){
-					$this->level->setBlock($block, BlockAPI::get(MIXED_SLAB, 0), true, false, true);
-					ServerAPI::request()->api->tile->add($this->level, TILE_MIXED_SLAB, $block->x, $block->y, $block->z, [
-						"id" => TILE_MIXED_SLAB,
-						"x" => $block->x, "y" => $block->y, "z" => $block->z,
-						"Mode" => $mode,
-						"BottomTileId" => $bottomId, "BottomAux" => $bottomAux,
-						"TopTileId" => $topId, "TopAux" => $topAux,
-					]);
-					return true;
-				}
-			}
-		}
-		if($face === 0){
-			if($target->getID() === $this->id and ($target->getMetadata() & 0x08) === 0x08){
-				$this->level->setBlock($target, BlockAPI::get($this->doubleBlockID, $this->meta), true, false, true);
-				return true;
-			}elseif($block->getID() === $this->id){
-				$this->level->setBlock($block, BlockAPI::get($this->doubleBlockID, $this->meta), true, false, true);
-				return true;
-			}
-			$this->meta |= 0x08;
-		}elseif($face === 1){
-			if($target->getID() === $this->id and ($target->getMetadata() & 0x08) === 0){
-				$this->level->setBlock($target, BlockAPI::get($this->doubleBlockID, $this->meta), true, false, true);
-				return true;
-			}elseif($block->getID() === $this->id){
-				$this->level->setBlock($block, BlockAPI::get($this->doubleBlockID, $this->meta), true, false, true);
-				return true;
-			}
-		}elseif(!$player->entity->inBlock($block)){
-			if($block->getID() === $this->id){
-				$this->level->setBlock($block, BlockAPI::get($this->doubleBlockID, $this->meta), true, false, true);
-				return true;
-			}
-			if($fy > 0.5){
-				$this->meta |= 0x08;
-			}
-		}else{
-			return false;
-		}
-		$this->level->setBlock($block, $this, true, false, true);
-		return true;
+		return SlabBlock::placeHalfSlab($this, $item, $player, $block, $target, $face, $fx, $fy, $fz);
 	}
 
 	public function getDrops(Item $item, Player $player){

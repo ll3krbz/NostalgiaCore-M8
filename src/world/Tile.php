@@ -391,29 +391,29 @@ class Tile extends Position{
 				$nbt->write(chr(NBT::TAG_COMPOUND) . "\x00\x00");
 
 				$nbt->write(chr(NBT::TAG_STRING));
-				$nbt->writeTAG_String("id");
-				$nbt->writeTAG_String("Chest");
+				$nbt->writeTAG_STRING("id");
+				$nbt->writeTAG_STRING("Chest");
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("x");
-				$nbt->writeTAG_Int((int) $this->x);
+				$nbt->writeTAG_STRING("x");
+				$nbt->writeTAG_INT((int) $this->x);
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("y");
-				$nbt->writeTAG_Int((int) $this->y);
+				$nbt->writeTAG_STRING("y");
+				$nbt->writeTAG_INT((int) $this->y);
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("z");
-				$nbt->writeTAG_Int((int) $this->z);
+				$nbt->writeTAG_STRING("z");
+				$nbt->writeTAG_INT((int) $this->z);
 
 				if($this->isPaired()){
 					$nbt->write(chr(NBT::TAG_INT));
-					$nbt->writeTAG_String("pairx");
-					$nbt->writeTAG_Int((int) $this->data["pairx"]);
+					$nbt->writeTAG_STRING("pairx");
+					$nbt->writeTAG_INT((int) $this->data["pairx"]);
 
 					$nbt->write(chr(NBT::TAG_INT));
-					$nbt->writeTAG_String("pairz");
-					$nbt->writeTAG_Int((int) $this->data["pairz"]);
+					$nbt->writeTAG_STRING("pairz");
+					$nbt->writeTAG_INT((int) $this->data["pairz"]);
 				}
 
 				$nbt->write(chr(NBT::TAG_END));
@@ -430,20 +430,20 @@ class Tile extends Position{
 				$nbt->write(chr(NBT::TAG_COMPOUND) . "\x00\x00");
 
 				$nbt->write(chr(NBT::TAG_STRING));
-				$nbt->writeTAG_String("id");
-				$nbt->writeTAG_String("EnderChest");
+				$nbt->writeTAG_STRING("id");
+				$nbt->writeTAG_STRING("EnderChest");
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("x");
-				$nbt->writeTAG_Int((int) $this->x);
+				$nbt->writeTAG_STRING("x");
+				$nbt->writeTAG_INT((int) $this->x);
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("y");
-				$nbt->writeTAG_Int((int) $this->y);
+				$nbt->writeTAG_STRING("y");
+				$nbt->writeTAG_INT((int) $this->y);
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("z");
-				$nbt->writeTAG_Int((int) $this->z);
+				$nbt->writeTAG_STRING("z");
+				$nbt->writeTAG_INT((int) $this->z);
 
 				$nbt->write(chr(NBT::TAG_END));
 
@@ -458,33 +458,41 @@ class Tile extends Position{
 				$nbt = new NBT();
 				$nbt->write(chr(NBT::TAG_COMPOUND) . "\x00\x00");
 
-				$nbt->write(chr(NBT::TAG_STRING));
-				$nbt->writeTAG_String("Text1");
-				$nbt->writeTAG_String(mb_substr($this->data["Text1"], 0, 15));
+				$nbt->write(chr(NBT::TAG_BYTE));
+				$nbt->writeTAG_STRING("TextColor");
+				$nbt->writeTAG_BYTE((int)($this->data["TextColor"] ?? 0));
 
 				$nbt->write(chr(NBT::TAG_STRING));
-				$nbt->writeTAG_String("Text2");
-				$nbt->writeTAG_String(mb_substr($this->data["Text2"], 0, 15));
+				$nbt->writeTAG_STRING("Text1");
+				$nbt->writeTAG_STRING((string)($this->data["Text1"] ?? ""));
 
 				$nbt->write(chr(NBT::TAG_STRING));
-				$nbt->writeTAG_String("Text3");
-				$nbt->writeTAG_String(mb_substr($this->data["Text3"], 0, 15));
+				$nbt->writeTAG_STRING("Text2");
+				$nbt->writeTAG_STRING((string)($this->data["Text2"] ?? ""));
 
 				$nbt->write(chr(NBT::TAG_STRING));
-				$nbt->writeTAG_String("Text4");
-				$nbt->writeTAG_String(mb_substr($this->data["Text4"], 0, 15));
+				$nbt->writeTAG_STRING("Text3");
+				$nbt->writeTAG_STRING((string)($this->data["Text3"] ?? ""));
+
+				$nbt->write(chr(NBT::TAG_STRING));
+				$nbt->writeTAG_STRING("Text4");
+				$nbt->writeTAG_STRING((string)($this->data["Text4"] ?? ""));
+
+				$nbt->write(chr(NBT::TAG_STRING));
+				$nbt->writeTAG_STRING("id");
+				$nbt->writeTAG_STRING("Sign");
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("x");
-				$nbt->writeTAG_Int((int) $this->x);
+				$nbt->writeTAG_STRING("x");
+				$nbt->writeTAG_INT((int) $this->x);
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("y");
-				$nbt->writeTAG_Int((int) $this->y);
+				$nbt->writeTAG_STRING("y");
+				$nbt->writeTAG_INT((int) $this->y);
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("z");
-				$nbt->writeTAG_Int((int) $this->z);
+				$nbt->writeTAG_STRING("z");
+				$nbt->writeTAG_INT((int) $this->z);
 
 				$nbt->write(chr(NBT::TAG_END));
 
@@ -500,28 +508,28 @@ class Tile extends Position{
 				$nbt->write(chr(NBT::TAG_COMPOUND) . "\x00\x00");
 
 				$nbt->write(chr(NBT::TAG_STRING));
-				$nbt->writeTAG_String("id");
-				$nbt->writeTAG_String("Skull");
+				$nbt->writeTAG_STRING("id");
+				$nbt->writeTAG_STRING("Skull");
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("x");
-				$nbt->writeTAG_Int((int) $this->x);
+				$nbt->writeTAG_STRING("x");
+				$nbt->writeTAG_INT((int) $this->x);
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("y");
-				$nbt->writeTAG_Int((int) $this->y);
+				$nbt->writeTAG_STRING("y");
+				$nbt->writeTAG_INT((int) $this->y);
 
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("z");
-				$nbt->writeTAG_Int((int) $this->z);
+				$nbt->writeTAG_STRING("z");
+				$nbt->writeTAG_INT((int) $this->z);
 
 				$nbt->write(chr(NBT::TAG_BYTE));
-				$nbt->writeTAG_String("Rot");
-				$nbt->writeTAG_Byte((int)($this->data["Rot"] ?? 0));
+				$nbt->writeTAG_STRING("Rot");
+				$nbt->writeTAG_BYTE((int)($this->data["Rot"] ?? 0));
 
 				$nbt->write(chr(NBT::TAG_BYTE));
-				$nbt->writeTAG_String("SkullType");
-				$nbt->writeTAG_Byte((int)($this->data["SkullType"] ?? 0));
+				$nbt->writeTAG_STRING("SkullType");
+				$nbt->writeTAG_BYTE((int)($this->data["SkullType"] ?? 0));
 
 				$nbt->write(chr(NBT::TAG_END));
 
@@ -536,38 +544,38 @@ class Tile extends Position{
 				$nbt = new NBT();
 				$nbt->write(chr(NBT::TAG_COMPOUND) . "\x00\x00");
 				$nbt->write(chr(NBT::TAG_STRING));
-				$nbt->writeTAG_String("id");
-				$nbt->writeTAG_String("MixedSlab");
+				$nbt->writeTAG_STRING("id");
+				$nbt->writeTAG_STRING("MixedSlab");
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("x");
-				$nbt->writeTAG_Int((int) $this->x);
+				$nbt->writeTAG_STRING("x");
+				$nbt->writeTAG_INT((int) $this->x);
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("y");
-				$nbt->writeTAG_Int((int) $this->y);
+				$nbt->writeTAG_STRING("y");
+				$nbt->writeTAG_INT((int) $this->y);
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("z");
-				$nbt->writeTAG_Int((int) $this->z);
+				$nbt->writeTAG_STRING("z");
+				$nbt->writeTAG_INT((int) $this->z);
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("Mode");
-				$nbt->writeTAG_Int((int)($this->data["Mode"] ?? $this->data["mode"] ?? 0));
+				$nbt->writeTAG_STRING("Mode");
+				$nbt->writeTAG_INT((int)($this->data["Mode"] ?? $this->data["mode"] ?? 0));
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("BottomTileId");
-				$nbt->writeTAG_Int((int)($this->data["BottomTileId"] ?? $this->data["bottomId"] ?? 0));
+				$nbt->writeTAG_STRING("BottomTileId");
+				$nbt->writeTAG_INT((int)($this->data["BottomTileId"] ?? $this->data["bottomId"] ?? 0));
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("BottomAux");
-				$nbt->writeTAG_Int((int)($this->data["BottomAux"] ?? $this->data["bottomMeta"] ?? 0));
+				$nbt->writeTAG_STRING("BottomAux");
+				$nbt->writeTAG_INT((int)($this->data["BottomAux"] ?? $this->data["bottomMeta"] ?? 0));
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("TopTileId");
-				$nbt->writeTAG_Int((int)($this->data["TopTileId"] ?? $this->data["topId"] ?? 0));
+				$nbt->writeTAG_STRING("TopTileId");
+				$nbt->writeTAG_INT((int)($this->data["TopTileId"] ?? $this->data["topId"] ?? 0));
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("TopAux");
-				$nbt->writeTAG_Int((int)($this->data["TopAux"] ?? $this->data["topMeta"] ?? 0));
+				$nbt->writeTAG_STRING("TopAux");
+				$nbt->writeTAG_INT((int)($this->data["TopAux"] ?? $this->data["topMeta"] ?? 0));
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("BottomColor");
-				$nbt->writeTAG_Int((int)($this->data["BottomColor"] ?? 0xFFFFFF));
+				$nbt->writeTAG_STRING("BottomColor");
+				$nbt->writeTAG_INT((int)($this->data["BottomColor"] ?? 0xFFFFFF));
 				$nbt->write(chr(NBT::TAG_INT));
-				$nbt->writeTAG_String("TopColor");
-				$nbt->writeTAG_Int((int)($this->data["TopColor"] ?? 0xFFFFFF));
+				$nbt->writeTAG_STRING("TopColor");
+				$nbt->writeTAG_INT((int)($this->data["TopColor"] ?? 0xFFFFFF));
 				$nbt->write(chr(NBT::TAG_END));
 				$pk = new EntityDataPacket;
 				$pk->x = $this->x;
@@ -579,7 +587,7 @@ class Tile extends Position{
 		}
 	}
 
-	public function setText($line1 = "", $line2 = "", $line3 = "", $line4 = ""){
+	public function setText($line1 = "", $line2 = "", $line3 = "", $line4 = "", $textColor = null){
 		if($this->class !== TILE_SIGN){
 			return false;
 		}
@@ -594,6 +602,9 @@ class Tile extends Position{
 		$this->data["Text2"] = $line2;
 		$this->data["Text3"] = $line3;
 		$this->data["Text4"] = $line4;
+		if($textColor !== null){
+			$this->data["TextColor"] = ((int) $textColor) & 0x0f;
+		}
 		$this->server->api->tile->spawnToAll($this);
 		$this->server->handle("tile.update", $this);
 		return true;

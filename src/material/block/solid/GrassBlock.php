@@ -50,8 +50,14 @@ class GrassBlock extends SolidBlock{
 			$z = $z + mt_rand(0, 2) - 1;
 			
 			$blockUp = $level->level->getBlockID($x, $y + 1, $z);
-			if(StaticBlock::getIsTransparent($blockUp) && !StaticBlock::getIsLiquid($blockUp) && !($blockUp == FARMLAND) && $level->level->getBlockID($x, $y, $z) === DIRT){
-				$level->fastSetBlockUpdate($x, $y, $z, GRASS, 0);
+			if(StaticBlock::getIsTransparent($blockUp) && !StaticBlock::getIsLiquid($blockUp) && !($blockUp == FARMLAND)){
+				$bid = $level->level->getBlockID($x, $y, $z);
+				if($bid === DIRT){
+					$level->fastSetBlockUpdate($x, $y, $z, GRASS, 0);
+				}elseif(defined("DIRT_SLAB") && defined("GRASS_SLAB") && $bid === DIRT_SLAB){
+					[$_, $bmeta] = $level->level->getBlock($x, $y, $z);
+					$level->fastSetBlockUpdate($x, $y, $z, GRASS_SLAB, $bmeta & 0x08, true);
+				}
 			}
 				
 			//}

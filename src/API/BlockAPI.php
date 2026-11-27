@@ -800,6 +800,15 @@ class BlockAPI{
 		
 		$sneakingWithItem = ($player->entity instanceof Entity && $player->entity->crouched === true && $item->getID() !== AIR);
 		if(!$sneakingWithItem){
+			if(($target->getID() === SIGN_POST || $target->getID() === WALL_SIGN) && ($item->getID() === DYE || $item->getID() === PAPER)){
+				$signTile = $this->server->api->tile->get($target);
+				if($signTile instanceof Tile && $signTile->class === TILE_SIGN){
+					$newColor = ($item->getID() === PAPER) ? 0 : ($item->getMetadata() & 0x0f);
+					$signTile->data["TextColor"] = $newColor;
+					$this->server->api->tile->spawnToAll($signTile);
+					return false;
+				}
+			}
 			StaticBlock::getBlock($target->getID())::interact($target->level, $target->x, $target->y, $target->z, $player);
 
 			if($target->isActivable === true){
@@ -833,8 +842,10 @@ class BlockAPI{
 			return $this->cancelAction($block, $player, false);
 		}
 
-		$isSlabMatch = ($hand->getID() === $block->getID() && ($hand->getID() === SLAB || $hand->getID() === WOOD_SLAB || $hand->getID() === COPPER_SLAB || $hand instanceof CustomHalfSlabBlock));
+		$isHandSlab = SlabBlock::isHalfSlabID($hand->getID());
+		$isSlabMatch = ($isHandSlab && (SlabBlock::isHalfSlabID($block->getID()) || $block->getID() === MIXED_SLAB || SlabBlock::isHalfSlabID($target->getID()) || $target->getID() === MIXED_SLAB));
 		if(!($block->isReplaceable === true or $isSlabMatch)){
+			$this->cancelAction($target, $player, false);
 			return $this->cancelAction($block, $player);
 		}
 
@@ -843,24 +854,41 @@ class BlockAPI{
 			$hand->position($block);
 		}
 		
-		if($hand->isSolid === true && (!BedBlock::isBedID($hand->getID()) && $hand->getID() != CARPET)){
+		if(!$isHandSlab && $hand->isSolid === true && (!BedBlock::isBedID($hand->getID()) && $hand->getID() != CARPET)){
 			foreach($block->level->players as $pl){
 				$aabbs = $hand->getCollisionBoundingBoxes($block->level, $block->x, $block->y, $block->z, $pl->entity);
 				foreach($aabbs as $aabb){
 					$playerbb = $pl->entity->boundingBox;
 					if(($aabb->maxX > $playerbb->minX && $aabb->minX < $playerbb->maxX) && ($aabb->maxY > ($playerbb->minY+0.21) && $aabb->minY < $playerbb->maxY) && ($aabb->maxZ > $playerbb->minZ && $aabb->minZ < $playerbb->maxZ)){
-						return $this->cancelAction($block, $player); //Entity in block
+						$this->cancelAction($target, $player, false);
+						return $this->cancelAction($block, $player);
 					}
 				}
 			}
-			
-			
 		}
 
 		if($this->server->api->dhandle("player.block.place", ["player" => $player, "block" => $block, "target" => $target, "item" => $item]) === false){
+			$this->cancelAction($target, $player, false);
 			return $this->cancelAction($block, $player);
 		}elseif($hand->place($item, $player, $block, $target, $face, $fx, $fy, $fz) === false){
+			$this->cancelAction($target, $player, false);
+			$tTile = $this->server->api->tile->get($target);
+			if($tTile instanceof Tile){
+				$tTile->spawn($player);
+			}
 			return $this->cancelAction($block, $player);
+		}
+		$realTarget = $player->level->getBlock($target);
+		$player->addBlockUpdateIntoQueue($realTarget->x, $realTarget->y, $realTarget->z, $realTarget->getID(), $realTarget->getMetadata());
+		$tTile = $this->server->api->tile->get($realTarget);
+		if($tTile instanceof Tile){
+			$tTile->spawn($player);
+		}
+		$real = $player->level->getBlock($block);
+		$player->addBlockUpdateIntoQueue($real->x, $real->y, $real->z, $real->getID(), $real->getMetadata());
+		$bTile = $this->server->api->tile->get($real);
+		if($bTile instanceof Tile){
+			$bTile->spawn($player);
 		}
 		if($hand->getID() === SIGN_POST or $hand->getID() === WALL_SIGN){
 			$t = $this->server->api->tile->addSign($player->level, $block->x, $block->y, $block->z);
