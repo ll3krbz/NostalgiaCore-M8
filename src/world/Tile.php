@@ -260,7 +260,7 @@ class Tile extends Position{
 			$pk->x = $this->x;
 			$pk->y = $this->y;
 			$pk->z = $this->z;
-			$player->entityQueueDataPacket($pk);
+			$player->blockQueueDataPacket($pk);
 			$slots = [];
 
 			if(is_array($player->windows[$id])){
@@ -273,7 +273,7 @@ class Tile extends Position{
 					$pk->case1 = 1;
 					$pk->case2 = 2;
 					foreach($this->level->players as $pl){
-						$pl->entityQueueDataPacket(clone $pk);
+						$pl->blockQueueDataPacket(clone $pk);
 					}
 					for($s = 0; $s < CHEST_SLOTS; ++$s){
 						$slot = $ob->getSlot($s);
@@ -292,7 +292,7 @@ class Tile extends Position{
 				$pk->case1 = 1;
 				$pk->case2 = 2;
 				foreach($this->level->players as $pl){
-					$pl->entityQueueDataPacket(clone $pk);
+					$pl->blockQueueDataPacket(clone $pk);
 				}
 				
 				for($s = 0; $s < CHEST_SLOTS; ++$s){
@@ -308,7 +308,7 @@ class Tile extends Position{
 			$pk = new ContainerSetContentPacket;
 			$pk->windowid = $id;
 			$pk->slots = $slots;
-			$player->entityQueueDataPacket($pk);
+			$player->blockQueueDataPacket($pk);
 			return true;
 		}elseif($this->class === TILE_ENDER_CHEST){
 			$player->windowCnt++;
@@ -322,7 +322,7 @@ class Tile extends Position{
 			$pk->x = $this->x;
 			$pk->y = $this->y;
 			$pk->z = $this->z;
-			$player->entityQueueDataPacket($pk);
+			$player->blockQueueDataPacket($pk);
 
 			$tev = new TileEventPacket;
 			$tev->x = $this->x;
@@ -331,7 +331,7 @@ class Tile extends Position{
 			$tev->case1 = 1;
 			$tev->case2 = 2;
 			foreach($this->level->players as $pl){
-				$pl->entityQueueDataPacket(clone $tev);
+				$pl->blockQueueDataPacket(clone $tev);
 			}
 
 			$slots = [];
@@ -346,7 +346,7 @@ class Tile extends Position{
 			$pk = new ContainerSetContentPacket;
 			$pk->windowid = $id;
 			$pk->slots = $slots;
-			$player->entityQueueDataPacket($pk);
+			$player->blockQueueDataPacket($pk);
 			return true;
 		}elseif($this->class === TILE_FURNACE){
 			$player->windowCnt++;
@@ -360,7 +360,7 @@ class Tile extends Position{
 			$pk->x = $this->x;
 			$pk->y = $this->y;
 			$pk->z = $this->z;
-			$player->entityQueueDataPacket($pk);
+			$player->blockQueueDataPacket($pk);
 
 			$slots = [];
 			for($s = 0; $s < FURNACE_SLOTS; ++$s){
@@ -374,7 +374,7 @@ class Tile extends Position{
 			$pk = new ContainerSetContentPacket;
 			$pk->windowid = $id;
 			$pk->slots = $slots;
-			$player->entityQueueDataPacket($pk);
+			$player->blockQueueDataPacket($pk);
 			return true;
 		}
 	}
