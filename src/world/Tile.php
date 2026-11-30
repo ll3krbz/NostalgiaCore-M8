@@ -134,7 +134,7 @@ class Tile extends Position{
 		if($i === false or $i < 0){
 			return BlockAPI::getItem(AIR, 0, 0);
 		}else{
-			return BlockAPI::getItem($this->data["Items"][$i]["id"], $this->data["Items"][$i]["Damage"], $this->data["Items"][$i]["Count"]);
+			return BlockAPI::getItem((int)$this->data["Items"][$i]["id"], (int)$this->data["Items"][$i]["Damage"], (int)$this->data["Items"][$i]["Count"]);
 		}
 	}
 
@@ -142,8 +142,9 @@ class Tile extends Position{
 		if($this->class !== TILE_CHEST and $this->class !== TILE_FURNACE){
 			return false;
 		}
+		$s = (int) $s;
 		foreach($this->data["Items"] as $i => $slot){
-			if($slot["Slot"] === $s){
+			if((int) $slot["Slot"] === $s){
 				return $i;
 			}
 		}

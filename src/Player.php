@@ -2236,25 +2236,6 @@ class Player{
 				$currentTime = intdiv(hrtime(true), 1_000_000);
 				if($currentTime > $packet->ptime){
 					$this->lastPing = $currentTime - $packet->ptime;
-					if($this->spawned === true && ($this->entity instanceof Entity) && ($this->entity->level instanceof Level)){
-						$pingMs = min(30000, max(0, (int)$this->lastPing));
-						foreach($this->entity->level->players as $other){
-							if($other->spawned !== true || $other->connected !== true){
-								continue;
-							}
-							$localEID = ($other === $this) ? 0 : ($other->global2localEID[$this->eid] ?? 0);
-							if($other !== $this && $localEID <= 0){
-								continue;
-							}
-							$pk = new LevelEventPacket();
-							$pk->evid = 9812;
-							$pk->x = 0;
-							$pk->y = $pingMs;
-							$pk->z = 0;
-							$pk->data = (int)$localEID;
-							$other->dataPacket($pk);
-						}
-					}
 				}
 				break;
 			case ProtocolInfo::PING_PACKET:
