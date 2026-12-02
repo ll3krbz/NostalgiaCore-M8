@@ -27,6 +27,31 @@ class BurningFurnaceBlock extends SolidBlock implements LightingBlock{
 		return 13;
 	}
 	public function onBreak(Item $item, Player $player){
+		$t = ServerAPI::request()->api->tile->get($this);
+		if($t !== false){
+			$server = ServerAPI::request();
+			foreach($server->api->player->getAll($this->level) as $p){
+				foreach($p->windows as $wid => $win){
+					$found = false;
+					if(is_array($win)){
+						foreach($win as $wt){
+							if($wt instanceof Tile && ($wt->x === $t->x && $wt->y === $t->y && $wt->z === $t->z)){
+								$found = true;
+								break;
+							}
+						}
+					}elseif($win instanceof Tile && ($win->x === $t->x && $win->y === $t->y && $win->z === $t->z)){
+						$found = true;
+					}
+					if($found){
+						$pk = new ContainerClosePacket();
+						$pk->windowid = $wid;
+						$p->entityQueueDataPacket($pk);
+						unset($p->windows[$wid]);
+					}
+				}
+			}
+		}
 		$this->level->setBlock($this, new AirBlock(), true, true, true);
 		return true;
 	}

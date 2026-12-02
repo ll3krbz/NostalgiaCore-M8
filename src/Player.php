@@ -3302,6 +3302,28 @@ class Player{
 						break;
 					}
 					
+					if($packet->slot >= 120 && $packet->slot <= 123){
+						$aIndex = $packet->slot - 120;
+						$item = $packet->item;
+						if($item->getID() === AIR){
+							if($this->armor[$aIndex]->getID() !== AIR){
+								$this->addItem($this->armor[$aIndex]->getID(), $this->armor[$aIndex]->getMetadata(), $this->armor[$aIndex]->count, true);
+								$this->armor[$aIndex] = BlockAPI::getItem(AIR, 0, 0);
+								$this->sendArmor();
+							}
+						}else{
+							$sl = $this->hasItem($item->getID());
+							if($sl !== false && $this->armor[$aIndex]->getID() === AIR){
+								$this->armor[$aIndex] = $this->getSlot($sl);
+								$this->setSlot($sl, BlockAPI::getItem(AIR, 0, 0), true);
+								$this->sendArmor();
+							}elseif($this->armor[$aIndex]->getID() === $item->getID()){
+							}else{
+								$this->sendArmor();
+							}
+						}
+						break;
+					}
 					$slot = $this->getSlot($packet->slot);
 					$citem = $packet->item;
 					
