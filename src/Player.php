@@ -3307,20 +3307,23 @@ class Player{
 						$item = $packet->item;
 						if($item->getID() === AIR){
 							if($this->armor[$aIndex]->getID() !== AIR){
-								$this->addItem($this->armor[$aIndex]->getID(), $this->armor[$aIndex]->getMetadata(), $this->armor[$aIndex]->count, true);
-								$this->armor[$aIndex] = BlockAPI::getItem(AIR, 0, 0);
 								$this->sendArmor();
 							}
-						}else{
-							$sl = $this->hasItem($item->getID());
-							if($sl !== false && $this->armor[$aIndex]->getID() === AIR){
+						}elseif($this->armor[$aIndex]->getID() === $item->getID()){
+						}elseif($this->armor[$aIndex]->getID() === AIR){
+							$sl = $this->hasItem($item->getID(), $item->getMetadata());
+							if($sl === false){
+								$sl = $this->hasItem($item->getID());
+							}
+							if($sl !== false){
 								$this->armor[$aIndex] = $this->getSlot($sl);
 								$this->setSlot($sl, BlockAPI::getItem(AIR, 0, 0), true);
-								$this->sendArmor();
-							}elseif($this->armor[$aIndex]->getID() === $item->getID()){
 							}else{
-								$this->sendArmor();
+								$this->armor[$aIndex] = BlockAPI::getItem($item->getID(), $item->getMetadata(), $item->count);
 							}
+							$this->sendArmor();
+						}else{
+							$this->sendArmor();
 						}
 						break;
 					}
@@ -3351,6 +3354,34 @@ class Player{
 						$this->addCraftingIngridient($packet->slot, $slot->getID(), $slot->getMetadata(), $slot->count);
 						$this->addCraftingResult($packet->slot, $citem->getID(), $citem->getMetadata(), $citem->count);
 					}
+				}elseif($packet->windowid === 120){
+					$aIndex = (int) $packet->slot;
+					if($aIndex < 0 || $aIndex > 3){
+						break;
+					}
+					$item = $packet->item;
+					if($item->getID() === AIR){
+						if($this->armor[$aIndex]->getID() !== AIR){
+							$this->sendArmor();
+						}
+					}elseif($this->armor[$aIndex]->getID() === $item->getID()){
+						// already equipped
+					}elseif($this->armor[$aIndex]->getID() === AIR){
+						$sl = $this->hasItem($item->getID(), $item->getMetadata());
+						if($sl === false){
+							$sl = $this->hasItem($item->getID());
+						}
+						if($sl !== false){
+							$this->armor[$aIndex] = $this->getSlot($sl);
+							$this->setSlot($sl, BlockAPI::getItem(AIR, 0, 0), true);
+						}else{
+							$this->armor[$aIndex] = BlockAPI::getItem($item->getID(), $item->getMetadata(), $item->count);
+						}
+						$this->sendArmor();
+					}else{
+						$this->sendArmor();
+					}
+					break;
 				}else{
 					$this->toCraft = [];
 					$this->craftingItems = [];
